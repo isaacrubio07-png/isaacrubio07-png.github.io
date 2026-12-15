@@ -1,0 +1,120 @@
+/* Design tokens — V3 · Light Scientific Intelligence.
+   Every colour, size, space, radius and duration in the site resolves to a token in this file.
+   Documentation: DESIGN_SYSTEM.md in the private documentation project
+
+   Distribution (V3): about 80 % light surfaces, 15 % navy (type, navigation, footer, buttons, small featured
+   blocks), 5 % intense blue accents. Navy is no longer a section background. */
+
+:root {
+  /* Light-first identity: the OS dark setting never repaints the site (see also the meta tag in Base.astro).
+     `only` also opts out of Safari's Adaptive Dark Mode (Safari 27.3, D-069). */
+  color-scheme: light only;
+
+  /* Colour: reference palette -------------------------------------------- */
+  --navy: #071b36;           /* Scientific Navy: type, navigation, footer, buttons, small featured blocks */
+  --navy-2: #12365d;         /* Research Blue: secondary navy, diagram strokes */
+  --blue: #2459de;           /* Intelligence Blue: links, markers, focus */
+  --blue-deep: #1b46b8;      /* hover of the above */
+  --pale: #e5efff;           /* Pale Research Blue: highlighted panels, chips, diagram fills */
+  --ice: #f1f6fc;            /* Ice Blue: alternating sections */
+  --sci-white: #f8fafd;      /* Scientific White: hero and page headers */
+  --white: #ffffff;
+  --text: #10233d;           /* Primary Text */
+  --text-2: #465a75;         /* Secondary Text */
+  --border: #d9e3f0;
+  --border-strong: #b9c9de;
+  --molecular: #76b7ff;      /* accent on navy only (footer, featured block) */
+
+  /* Colour: roles used by components ---------------------------------------- */
+  --ink: var(--text);
+  --ink-soft: #1d3352;       /* long-form body text */
+  --muted: var(--text-2);
+  --rule: var(--border);
+  --paper: var(--white);
+  --paper-deep: var(--ice);
+  --accent: var(--blue);
+  --accent-deep: var(--blue-deep);
+  --accent-wash: var(--pale);
+
+  --on-dark: #ffffff;
+  --on-dark-soft: #d5e0ef;
+  --on-dark-muted: #b3c4dc;  /* small text on navy (≥ 8.9:1) */
+  --on-dark-rule: rgb(118 183 255 / 0.2);
+  --on-dark-accent: var(--molecular);
+
+  /* Typography ---------------------------------------------------------- */
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Fixed steps for interface text. */
+  --text-xs: 0.75rem;   --lh-xs: 1rem;
+  --text-sm: 0.875rem;  --lh-sm: 1.25rem;
+  --text-label: 0.8125rem; --lh-label: 1.125rem;   /* mono labels, dates and captions */
+  --text-small: 0.9375rem; --lh-small: 1.4rem;     /* secondary text and descriptions */
+  --text-base: 1rem;    --lh-base: 1.625rem;
+  --text-lg: 1.125rem;  --lh-lg: 1.75rem;
+  --text-xl: 1.25rem;   --lh-xl: 1.75rem;
+  --text-2xl: 1.5rem;   --lh-2xl: 2rem;
+
+  /* Fluid steps for display text (375 px → 1440 px). V3: one step quieter than V2. */
+  --fs-name: clamp(2.5rem, 1.6rem + 3.6vw, 4.25rem);      /* 40 → 68 */
+  --fs-hero: clamp(1.375rem, 1.05rem + 1.3vw, 2rem);      /* 22 → 32 */
+  --fs-h1: clamp(2rem, 1.5rem + 2vw, 3rem);               /* 32 → 48 */
+  --fs-h2: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);     /* 26 → 36 */
+  --fs-h3: clamp(1.25rem, 1.12rem + 0.5vw, 1.5rem);       /* 20 → 24 */
+  --fs-lead: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);   /* 17 → 19 */
+
+  /* Spacing: 2 · 4 · 8 · 12 · 16 · 24 · 32 · 40 · 48 · 64 · 80 · 96 · 128. */
+  --s-25: 2px;
+  --s-50: 4px;
+  --s-75: 8px;
+  --s-100: 12px;
+  --s-200: 16px;
+  --s-300: 24px;
+  --s-400: 32px;
+  --s-500: 40px;
+  --s-600: 48px;
+  --s-700: 64px;
+  --s-800: 80px;
+  --s-900: 96px;
+  --s-1000: 128px;
+
+  /* Layout -------------------------------------------------------------- */
+  --page-max: 1200px;
+  --gutter: var(--s-300);
+  --col-gap: var(--s-300);
+  --section-y: var(--s-600);
+  --measure: 70ch;
+  --header-h: 64px;
+
+  /* Shape and line ------------------------------------------------------- */
+  --radius: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --hairline: 1px;
+  --shadow-card: 0 1px 2px rgb(7 27 54 / 0.04), 0 8px 24px -16px rgb(7 27 54 / 0.18);
+
+  /* Motion --------------------------------------------------------------- */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur: 300ms;
+  --dur-slow: 500ms;
+  --dur-reveal: 700ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: var(--s-500);
+    --col-gap: var(--s-400);
+    --section-y: var(--s-700);
+    --header-h: 68px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: var(--s-600);
+    --section-y: var(--s-800);
+  }
+}

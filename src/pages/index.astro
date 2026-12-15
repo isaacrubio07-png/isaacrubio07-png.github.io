@@ -1,0 +1,622 @@
+---
+// Home (V3 · Light Scientific Intelligence). The first screen answers who, where and in which direction; the rest
+// is evidence: research case studies, the publication, the research direction and the engineering work.
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Section from '@/components/Section.astro';
+import Img from '@/components/Img.astro';
+import Icon from '@/components/Icon.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import QuestionReveal from '@/components/QuestionReveal.astro';
+import LinkedInLink from '@/components/LinkedInLink.astro';
+import { community, contact, cvPdf, honors, leadership, profile, seo, site } from '@/data/site';
+import { howIBuild } from '@/data/engineering';
+import type { MediaKey } from '@/data/media';
+import { inline } from '@/utils/inline';
+import { personSchema, websiteSchema } from '@/utils/schema';
+
+const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const [publication] = await getCollection('publications');
+if (!publication) throw new Error('The publications collection is empty.');
+const cases = (await getCollection('projects'))
+  .filter((entry) => entry.data.kind === 'case')
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const [award] = honors;
+
+const byAnchor = (anchor: string) => research.find((entry) => entry.data.anchor === anchor)?.data;
+const mgh = byAnchor('mgh');
+const ucsd = byAnchor('ucsd');
+const doiUrl = `https://doi.org/${publication.data.doi}`;
+const pubmedUrl = `https://pubmed.ncbi.nlm.nih.gov/${publication.data.pmid}/`;
+const pmcUrl = `https://pmc.ncbi.nlm.nih.gov/articles/${publication.data.pmcid}/`;
+
+// Institutional strip. Names are set in the site's own type: UABC, UC San Diego, Harvard Medical School,
+// Mass General Brigham and PNAS require permission for their logos or reserve them for official use
+// (INSTITUTIONAL_ASSETS_REGISTER.md). Dates stay visible so nothing reads as a current affiliation, except
+// the medical school, which is current. V3.1: the 2026 State Youth Award closes the strip.
+const strip = [
+  { when: '2023 – present', name: 'Universidad Autónoma de Baja California', role: 'Medical student', href: '/research/#education' },
+  mgh && { when: '2025 – 2026', name: 'Massachusetts General Hospital · Harvard Medical School', role: mgh.title, href: '/research/#mgh' },
+  ucsd && { when: '2024', name: 'University of California San Diego', role: ucsd.title, href: '/research/#ucsd' },
+  { when: '2025', name: 'PNAS', role: 'Co-author of a research article', href: '/publications/' },
+  award && { when: award.year, name: award.title, role: 'Innovation, Science and Technology', href: '/leadership/#honors' },
+].filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+// Short author line: first author, the owner in bold, last author.
+const authors = publication.data.authors;
+const self = authors.find((author) => author.self);
+---
+
+<Base
+  title={seo.home.title}
+  description={seo.home.description}
+  isHome
+  ogType="profile"
+  jsonLd={[websiteSchema(Astro.site), personSchema(Astro.site)]}
+>
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="wrap hero__grid">
+      <div class="hero__text">
+        <p class="t-eyebrow hero__position enter">Medical student · UABC · Tijuana, Mexico</p>
+        <h1 id="hero-name" class="t-name hero__name enter" style="--i:1">{site.name}</h1>
+        <p class="t-display hero__headline enter" style="--i:2">{profile.headline}</p>
+        <p class="t-lead hero__intro enter" style="--i:3">{profile.intro}</p>
+        <p class="t-body hero__detail enter" style="--i:3" set:html={inline(profile.introDetail)} />
+        <div class="hero__actions enter" style="--i:4">
+          <a class="btn" href={cvPdf} download>Download CV<Icon name="download-simple" /></a>
+          <a class="btn btn--secondary" href="/research/">Research<Icon name="arrow-right" class="icon--move" /></a>
+          <ul class="hero__links" aria-label="Professional links">
+            <li><a class="hero__link" href={`mailto:${contact.universityEmail}`}><Icon name="envelope-simple" />Email</a></li>
+            <li><LinkedInLink /></li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="hero__photo enter" style="--i:2">
+        <Img id="PORT-11" eager widths={[360, 540, 720, 960]} sizes="(min-width: 1024px) 360px, (min-width: 640px) 320px, 80vw" />
+      </figure>
+    </div>
+
+    <div class="wrap">
+      <h2 class="visually-hidden">Training and publication</h2>
+      <ul class="strip enter" style="--i:5">
+        {
+          strip.map((item) => (
+            <li>
+              <a class="strip__item" href={item.href}>
+                <span class="strip__when">{item.when}</span>
+                <span class="strip__name">{item.name}</span>
+                <span class="strip__role">{item.role}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Research -->
+  <Section id="research" label="Research" title="Research case studies" ruled={false}>
+    <p slot="aside" class="t-body">
+      Experimental training in ALS and neurodegeneration, and computational work since 2024. Each case states the
+      question, what I did independently, what I did under supervision and what stays private.
+    </p>
+    <ol class="rcases">
+      {
+        research.map((entry) => (
+          <li class="rcase" data-reveal>
+            <a class="rcase__link" href={`/research/#${entry.data.anchor}`}>
+              <span class="rcase__meta">
+                <span class="t-label">{entry.data.dates}</span>
+                {entry.data.status && <span class="rcase__flag">{entry.data.status.startsWith('Preliminary') ? 'Preliminary' : 'Course project'}</span>}
+              </span>
+              <span class="rcase__where">{entry.data.anchor === 'computational' ? 'Computational biology' : entry.data.shortName}</span>
+              <span class="rcase__role">{entry.data.title}</span>
+              {entry.data.question && <span class="rcase__q">{entry.data.question}</span>}
+              <span class="rcase__more">Read the case study<Icon name="arrow-right" class="icon--move" /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- Leadership & impact -->
+  <Section id="impact" label="Leadership & impact" title={leadership.heading} tone="ice">
+    <div class="outreach">
+      <figure class="outreach__photo figure" data-reveal>
+        <Img id="LEAD-02" sizes="(min-width: 900px) 420px, 100vw" widths={[480, 800]} />
+      </figure>
+      <div class="outreach__text" data-reveal>
+        <p class="t-label">{leadership.role} · {leadership.dates}</p>
+        <p class="t-lead">{leadership.homeLine}</p>
+        <ul class="impact">
+          <li><strong>{community.heading}.</strong> Helped coordinate a binational student-run free clinic in Tijuana and set up free laboratory testing for its patients.</li>
+          {award && <li><strong>{award.title}, {award.year}.</strong> Innovation, Science and Technology.</li>}
+        </ul>
+        <a class="arrow-link" href="/leadership/">Leadership & impact<Icon name="arrow-right" class="icon--move" /></a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Publication -->
+  <section class="section" aria-labelledby="pub-heading">
+    <div class="wrap">
+      <article class="paper panel" data-reveal>
+        <p class="paper__venue"><span class="paper__journal"><em>PNAS</em> · {publication.data.year}</span><span>Peer-reviewed research article</span></p>
+        <h2 id="pub-heading" class="t-h3 paper__title">{publication.data.title}</h2>
+        <p class="t-small paper__authors">
+          {authors[0]?.short}, …, <strong>{self?.short}</strong>, …, {authors[authors.length - 1]?.short}.
+          <em>Proc Natl Acad Sci U S A.</em> {publication.data.year};{publication.data.volume}({publication.data.issue}):{publication.data.articleNumber}
+        </p>
+        <p class="t-body paper__finding">{publication.data.summary}</p>
+        <div class="paper__links">
+          <a class="btn btn--sm" href={doiUrl} rel="noopener">Read the article<Icon name="arrow-up-right" class="icon--out" /><span class="visually-hidden"> (external site)</span></a>
+          <a class="arrow-link" href={pubmedUrl} rel="noopener">PubMed<span class="visually-hidden"> (external site)</span></a>
+          <a class="arrow-link" href={pmcUrl} rel="noopener">PMC<span class="visually-hidden"> (external site)</span></a>
+          <a class="arrow-link" href="/publications/">What I did<Icon name="arrow-right" class="icon--move" /></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Research direction: the one navy block of the page -->
+  <section class="section section--ice" aria-labelledby="direction-heading">
+    <div class="wrap">
+      <div class="direction on-dark feature-block" data-reveal>
+        <h2 id="direction-heading" class="t-eyebrow direction__label">Research direction</h2>
+        <QuestionReveal text={profile.centralQuestion} class="direction__q" />
+        <a class="arrow-link" href="/research/#direction">The direction and its three areas<Icon name="arrow-right" class="icon--move" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engineering -->
+  <Section id="engineering" label="Engineering & entrepreneurship" title="Systems and companies I build">
+    <p slot="aside" class="t-body">{howIBuild.lead}</p>
+    <div class="eng">
+      {
+        cases.map((entry) => (
+          <div data-reveal>
+            <ProjectCard
+              href={`/engineering/${entry.id}/`}
+              title={entry.data.shortTitle ?? entry.data.title}
+              oneLine={entry.data.oneLine}
+              status={entry.data.status}
+              image={entry.data.cover as MediaKey | undefined}
+              glyph={entry.data.glyph}
+              ratio="16 / 10"
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+            />
+          </div>
+        ))
+      }
+    </div>
+    <a class="arrow-link eng__all" href="/engineering/">All engineering work and companies<Icon name="arrow-right" class="icon--move" /></a>
+  </Section>
+
+  <!-- Contact -->
+  <section class="section contact-band section--ruled" aria-labelledby="contact-heading">
+    <div class="wrap contact-band__inner">
+      <div>
+        <p class="t-eyebrow">Contact</p>
+        <h2 id="contact-heading" class="t-h2 contact-band__title">{contact.intro}</h2>
+      </div>
+      <div class="contact-band__actions">
+        <a class="btn" href={`mailto:${contact.universityEmail}`}><Icon name="envelope-simple" />{contact.universityEmail}</a>
+        <LinkedInLink size={26} />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero ---------------------------------------------------------------- */
+  .hero {
+    padding-block: var(--s-500);
+    background: var(--sci-white);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: var(--s-500) var(--col-gap);
+    align-items: center;
+  }
+
+  .hero__position {
+    margin-bottom: var(--s-200);
+  }
+
+  .hero__name {
+    color: var(--navy);
+  }
+
+  .hero__headline {
+    margin-top: var(--s-200);
+    color: var(--navy-2);
+  }
+
+  .hero__intro {
+    margin-top: var(--s-300);
+    max-width: 52ch;
+    color: var(--ink);
+  }
+
+  .hero__detail {
+    margin-top: var(--s-100);
+    max-width: 62ch;
+    color: var(--muted);
+  }
+
+  /* On small screens the strip and the research cards carry this detail; the first screen stays short. */
+  @media (max-width: 639px) {
+    .hero__detail { display: none; }
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-200);
+    margin-top: var(--s-400);
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-50) var(--s-200);
+    padding-left: var(--s-75);
+  }
+
+  .hero__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-75);
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--navy);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.3em;
+    transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+  }
+
+  .hero__link:hover {
+    color: var(--blue);
+    text-decoration-color: currentColor;
+  }
+
+  .hero__link :global(.icon) {
+    color: var(--blue);
+  }
+
+  .hero__photo {
+    width: min(100%, 300px);
+    justify-self: start;
+  }
+
+  .hero__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-xl);
+    background: var(--ice);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Institutional strip */
+  .strip {
+    display: grid;
+    margin-top: var(--s-500);
+    background: var(--white);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .strip li + li {
+    border-top: var(--hairline) solid var(--border);
+  }
+
+  .strip__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-25);
+    height: 100%;
+    padding: var(--s-200) var(--s-300);
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--dur) var(--ease);
+  }
+
+  .strip__item:hover {
+    background: var(--pale);
+  }
+
+  .strip__when {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    color: var(--blue);
+  }
+
+  .strip__name {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .strip__role {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  @media (min-width: 640px) {
+    .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .strip li + li { border-top: 0; }
+    .strip li:nth-child(n + 3) { border-top: var(--hairline) solid var(--border); }
+    .strip li:nth-child(2n) { border-left: var(--hairline) solid var(--border); }
+    .strip li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 1024px) {
+    .hero { padding-block: var(--s-600) var(--s-500); }
+    .hero__grid { grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-700); }
+    .hero__photo { width: 100%; justify-self: end; }
+    .strip { grid-template-columns: 1fr 1.45fr 1.1fr 0.8fr 1.15fr; }
+    .strip li:nth-child(n) { border-top: 0; border-left: var(--hairline) solid var(--border); grid-column: auto; }
+    .strip li:first-child { border-left: 0; }
+    .strip li:last-child:nth-child(odd) { grid-column: auto; }
+  }
+
+  /* Research cases ----------------------------------------------------------- */
+  .rcases {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .rcase__link {
+    display: grid;
+    align-content: start;
+    gap: var(--s-100);
+    height: 100%;
+    padding: var(--s-300);
+    background: var(--white);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+
+  .rcase__link:hover {
+    border-color: var(--blue);
+    box-shadow: var(--shadow-card);
+  }
+
+  .rcase__link:active {
+    transform: translateY(1px);
+  }
+
+  .rcase__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-100);
+  }
+
+  .rcase__flag {
+    padding: var(--s-25) var(--s-75);
+    border-radius: 999px;
+    background: var(--pale);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    font-weight: 600;
+    color: var(--navy-2);
+  }
+
+  .rcase__where {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .rcase__role {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .rcase__q {
+    margin-top: var(--s-100);
+    padding-top: var(--s-200);
+    border-top: var(--hairline) solid var(--border);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    color: var(--ink-soft);
+  }
+
+  .rcase__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-75);
+    margin-top: var(--s-100);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .rcase__link:hover :global(.icon--move) {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 768px) {
+    .rcases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  /* Publication -------------------------------------------------------------- */
+  .paper {
+    display: grid;
+    gap: var(--s-200);
+    padding: var(--s-400) var(--s-300);
+  }
+
+  .paper__venue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-75) var(--s-200);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .paper__journal {
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .paper__title {
+    max-width: 44ch;
+    color: var(--navy);
+  }
+
+  .paper__authors strong {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .paper__finding {
+    max-width: 72ch;
+  }
+
+  .paper__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-100) var(--s-300);
+    margin-top: var(--s-100);
+  }
+
+  @media (min-width: 1024px) {
+    .paper { padding: var(--s-500) var(--s-600); }
+  }
+
+  /* Direction ---------------------------------------------------------------- */
+  .direction {
+    display: grid;
+    gap: var(--s-300);
+    justify-items: start;
+    padding: var(--s-500) var(--s-300);
+  }
+
+  .direction__label {
+    color: var(--molecular);
+  }
+
+  .direction :global(.direction__q) {
+    max-width: 34em;
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+    color: var(--white);
+  }
+
+  .direction__loop {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-75) var(--s-100);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--on-dark-soft);
+  }
+
+  .direction__loop span[aria-hidden] {
+    color: var(--molecular);
+  }
+
+  @media (min-width: 1024px) {
+    .direction { padding: var(--s-700); }
+  }
+
+  /* Engineering ---------------------------------------------------------------- */
+  .eng {
+    display: grid;
+    gap: var(--s-500) var(--col-gap);
+  }
+
+  .eng__all {
+    margin-top: var(--s-400);
+  }
+
+  @media (min-width: 640px) {
+    .eng { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1024px) {
+    .eng { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  /* Outreach ------------------------------------------------------------------ */
+  .outreach {
+    display: grid;
+    gap: var(--s-400) var(--col-gap);
+    align-items: center;
+  }
+
+  .impact {
+    display: grid;
+    gap: var(--s-100);
+    color: var(--ink-soft);
+  }
+
+  .impact strong {
+    color: var(--ink);
+  }
+
+  .outreach__text {
+    display: grid;
+    gap: var(--s-200);
+    justify-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .outreach { grid-template-columns: 420px 1fr; gap: var(--s-600); }
+  }
+
+  /* Contact -------------------------------------------------------------------- */
+  .contact-band__inner {
+    display: grid;
+    gap: var(--s-400);
+    align-items: end;
+  }
+
+  .contact-band__title {
+    margin-top: var(--s-100);
+    max-width: 26ch;
+  }
+
+  .contact-band__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-200);
+  }
+
+  .contact-band__actions .btn {
+    white-space: normal;
+  }
+
+  @media (min-width: 1024px) {
+    .contact-band__inner { grid-template-columns: 1fr auto; }
+  }
+</style>

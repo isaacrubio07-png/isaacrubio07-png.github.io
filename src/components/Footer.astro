@@ -1,0 +1,133 @@
+---
+import Icon from './Icon.astro';
+import { contact, nav, profile, site } from '@/data/site';
+
+const year = new Date().getFullYear();
+const links = [...nav, { href: '/contact/', label: 'Contact' }];
+---
+
+<footer class="site-footer on-dark no-print">
+  <div class="wrap">
+    <div class="site-footer__grid">
+      <div class="site-footer__id">
+        <p class="site-footer__name">{site.name}</p>
+        <p class="t-label site-footer__roles">{site.roleLineDisplay}</p>
+        <p class="t-body site-footer__thesis">{profile.thesis}</p>
+      </div>
+
+      <nav aria-label="Footer">
+        <p class="t-label site-footer__head">Sections</p>
+        <ul class="site-footer__links">
+          {links.map((item) => <li><a class="footer-link" href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div>
+        <p class="t-label site-footer__head">Contact</p>
+        <ul class="site-footer__contact">
+          <li>
+            <a class="footer-link" href={`mailto:${contact.universityEmail}`}>{contact.universityEmail}</a>
+          </li>
+          <li>
+            <a class="footer-link" href={contact.linkedin} rel="noopener me">
+              LinkedIn<Icon name="arrow-up-right" /><span class="visually-hidden"> (external site)</span>
+            </a>
+          </li>
+          <li class="t-small">{site.location}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__legal">
+      <p class="t-caption">© {year} {site.name}</p>
+      <p class="t-caption">
+        Independent personal website, not an official site of any institution mentioned. No cookies or analytics.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--s-700) var(--s-400);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    gap: var(--s-600) var(--col-gap);
+  }
+
+  .site-footer__name {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--lh-2xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--s-100);
+  }
+
+  .site-footer__roles {
+    color: var(--molecular) !important;
+  }
+
+  .site-footer__thesis {
+    margin-top: var(--s-300);
+    max-width: 36ch;
+  }
+
+  .site-footer__head {
+    margin-bottom: var(--s-200);
+  }
+
+  .site-footer__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: var(--s-600);
+  }
+
+  .site-footer__contact li + li {
+    margin-top: var(--s-50);
+  }
+
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-50);
+    min-height: 36px;
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 500;
+    color: var(--on-dark-soft);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .footer-link:hover {
+    color: var(--white);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .footer-link .icon {
+    color: var(--molecular);
+  }
+
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-100) var(--s-400);
+    margin-top: var(--s-700);
+    padding-top: var(--s-300);
+    border-top: var(--hairline) solid var(--on-dark-rule);
+  }
+
+  @media (min-width: 768px) {
+    .site-footer__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .site-footer__id { grid-column: 1 / span 6; }
+    .site-footer__grid > nav { grid-column: 7 / span 3; }
+    .site-footer__grid > div:last-child { grid-column: 10 / span 3; }
+  }
+</style>

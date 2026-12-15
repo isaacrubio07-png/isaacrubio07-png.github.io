@@ -1,0 +1,526 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import Icon from '@/components/Icon.astro';
+import { seo, talks } from '@/data/site';
+import { articleSchema } from '@/utils/schema';
+
+const [publication] = await getCollection('publications');
+if (!publication) throw new Error('The publications collection is empty.');
+const data = publication.data;
+const { Content: Context } = await render(publication);
+
+const doiUrl = `https://doi.org/${data.doi}`;
+const pubmedUrl = `https://pubmed.ncbi.nlm.nih.gov/${data.pmid}/`;
+const pmcUrl = `https://pmc.ncbi.nlm.nih.gov/articles/${data.pmcid}/`;
+const locator = `${data.year};${data.volume}(${data.issue}):${data.articleNumber}`;
+
+const bibtex = `@article{${data.bibtexKey},
+  author  = {${data.authors.map((a) => a.name).join(' and ')}},
+  title   = {${data.title}},
+  journal = {Proceedings of the National Academy of Sciences},
+  year    = {${data.year}},
+  volume  = {${data.volume}},
+  number  = {${data.issue}},
+  pages   = {${data.articleNumber}},
+  doi     = {${data.doi}}
+}`;
+---
+
+<Base
+  title={seo.publications.title}
+  description={seo.publications.description}
+  ogType="article"
+  jsonLd={[articleSchema(publication, Astro.site)]}
+  breadcrumbs={[{ name: 'Publications', href: '/publications/' }]}
+>
+  <Fragment slot="head">
+    <meta name="citation_title" content={data.title} />
+    {data.authors.map((author) => <meta name="citation_author" content={author.name} />)}
+    <meta name="citation_journal_title" content={data.journal} />
+    <meta name="citation_journal_abbrev" content="Proc Natl Acad Sci U S A" />
+    <meta name="citation_publication_date" content={data.publishedOnline.replace(/-/g, '/')} />
+    <meta name="citation_volume" content={data.volume} />
+    <meta name="citation_issue" content={data.issue} />
+    <meta name="citation_firstpage" content={data.articleNumber} />
+    <meta name="citation_doi" content={data.doi} />
+    <meta name="citation_pmid" content={data.pmid} />
+    <meta name="citation_abstract_html_url" content={doiUrl} />
+  </Fragment>
+
+  <PageHeader
+    crumbs={[{ name: 'Publications' }]}
+    kicker="Peer-reviewed research"
+    title="Publications"
+    intro="One peer-reviewed article so far, from my research at UC San Diego. The finding comes first, then what I did."
+  />
+
+  <section class="section article" aria-labelledby="article-heading">
+    <div class="wrap">
+      <article class="paper panel" data-copy-scope>
+        <p class="paper__venue">
+          <span class="paper__journal"><em>{data.journalShort}</em></span>
+          <span class="paper__year">{data.year}</span>
+          <span>Research article · open access</span>
+        </p>
+        <h2 id="article-heading" class="t-h2 paper__title">{data.title}</h2>
+        <p class="paper__authors">
+          {
+            data.authors.map((author, i) => (
+              <Fragment>
+                {author.self ? <strong class="paper__self">{author.name}</strong> : <span>{author.name}</span>}
+                {i < data.authors.length - 1 ? ', ' : ''}
+              </Fragment>
+            ))
+          }
+        </p>
+        <p class="t-data paper__locator"><em>{data.journalAbbrev}</em> {locator} · DOI {data.doi}</p>
+
+        <div class="paper__finding">
+          <p class="t-eyebrow">Finding</p>
+          <p class="t-lead">{data.summary}</p>
+        </div>
+
+        <div class="paper__actions">
+          <a class="btn" href={doiUrl} rel="noopener">
+            Read the article<Icon name="arrow-up-right" class="icon--out" /><span class="visually-hidden"> (external site)</span>
+          </a>
+          <button class="btn btn--secondary copy-btn" type="button" data-copy="citation-source" hidden>
+            <span class="copy-btn__icon copy-btn__icon--copy"><Icon name="copy" /></span>
+            <span class="copy-btn__icon copy-btn__icon--done"><Icon name="check" /></span>
+            <span data-copy-label data-copy-default="Copy citation">Copy citation</span>
+          </button>
+          <a class="arrow-link" href={pubmedUrl} rel="noopener">
+            PubMed<Icon name="arrow-up-right" class="icon--out" /><span class="visually-hidden"> (external site)</span>
+          </a>
+          <a class="arrow-link" href={pmcUrl} rel="noopener">
+            Free full text (PMC)<Icon name="arrow-up-right" class="icon--out" /><span class="visually-hidden"> (external site)</span>
+          </a>
+        </div>
+        <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+      </article>
+    </div>
+  </section>
+
+  <Section id="contribution" label="My contribution" title="What I did" tone="ice">
+    <div class="contribution">
+      <p class="t-lead contribution__text">{data.contribution}</p>
+      <div class="did">
+        <div class="panel did__col">
+          <h3 class="t-title">My part</h3>
+          <ul class="did__list">{data.did.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <div class="panel did__col did__col--pale">
+          <h3 class="t-title">Not my part</h3>
+          <ul class="did__list did__list--open">{data.didNot.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      </div>
+      <p class="t-small">{data.authorPosition}</p>
+      <a class="arrow-link" href="/research/#ucsd">The research case study<Icon name="arrow-right" class="icon--move" /></a>
+    </div>
+  </Section>
+
+  <Section id="context" label="Scientific context" title="Why the result matters">
+    <div class="prose context"><Context /></div>
+  </Section>
+
+  <Section id="cite" label="Cite" title="Citation" tone="ice">
+    <p class="cite" id="citation-source">
+      {
+        data.authors.map((author, i) => (
+          <Fragment>
+            {author.self ? <strong>{author.short}</strong> : author.short}
+            {i < data.authors.length - 1 ? ', ' : '. '}
+          </Fragment>
+        ))
+      }
+      {data.title}. <em>{data.journalAbbrev}</em>
+      {locator}. doi:{data.doi}
+    </p>
+    <dl class="ids">
+      <div><dt class="t-label">DOI</dt><dd class="t-data"><a class="link" href={doiUrl} rel="noopener">{data.doi}</a></dd></div>
+      <div><dt class="t-label">PMID</dt><dd class="t-data"><a class="link" href={pubmedUrl} rel="noopener">{data.pmid}</a></dd></div>
+      <div><dt class="t-label">PMCID</dt><dd class="t-data"><a class="link" href={pmcUrl} rel="noopener">{data.pmcid}</a></dd></div>
+    </dl>
+
+    <div class="bibtex" data-copy-scope>
+      <div class="bibtex__bar">
+        <span class="t-label">BibTeX</span>
+        <button class="bibtex__copy" type="button" data-copy="bibtex-source" hidden>
+          <span class="bibtex__icon bibtex__icon--copy"><Icon name="copy" /></span>
+          <span class="bibtex__icon bibtex__icon--done"><Icon name="check" /></span>
+          <span data-copy-label data-copy-default="Copy">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-source" tabindex="0" aria-label="BibTeX entry"><code>{bibtex}</code></pre>
+      <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    </div>
+
+    <p class="t-small rights">
+      The article is open access under a {data.license} licence. Its full text and figures are available from the
+      publisher and from PubMed Central; they are not reproduced on this site.
+    </p>
+  </Section>
+
+  <Section id="talks" label="Presentations" title="Selected scientific presentations">
+    <p slot="aside" class="t-body">
+      Laboratory meetings are internal. The other talks were given to students, to program participants or to the
+      public.
+    </p>
+    <ol class="talks">
+      {
+        talks.map((talk) => (
+          <li class="talk">
+            <p class="talk__meta">
+              <span class="talk__kind">{talk.kind}</span>
+              {talk.date && <span class="t-label">{talk.date}</span>}
+            </p>
+            <h3 class="t-title talk__title">{talk.title}</h3>
+            <p class="t-small">{talk.venue}{talk.note && <span class="talk__note"> · {talk.note}</span>}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+</Base>
+
+<script is:inline>
+  // Copy button: shown only where the clipboard API exists. The BibTeX text is selectable without it.
+  (() => {
+    if (!navigator.clipboard) return;
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      const source = document.getElementById(button.dataset.copy);
+      const label = button.querySelector('[data-copy-label]');
+      const status = button.closest('[data-copy-scope]').querySelector('[data-copy-status]');
+      const resting = label.dataset.copyDefault || 'Copy';
+      if (!source) return;
+      button.hidden = false;
+      let timer;
+      button.addEventListener('click', async () => {
+        try {
+          // BibTeX keeps its line breaks; the formatted citation is copied as one clean line.
+          const text = source.tagName === 'PRE' ? source.textContent : source.textContent.replace(/\s+/g, ' ').trim();
+          await navigator.clipboard.writeText(text);
+          button.classList.add('is-done');
+          label.textContent = 'Copied';
+          status.textContent = source.tagName === 'PRE' ? 'BibTeX entry copied.' : 'Citation copied.';
+        } catch {
+          label.textContent = 'Select the text to copy';
+          status.textContent = 'Copy failed. Select the text to copy it.';
+        }
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          button.classList.remove('is-done');
+          label.textContent = resting;
+        }, 2400);
+      });
+    });
+  })();
+</script>
+
+<style>
+  .article {
+    padding-block: var(--s-500) var(--s-600);
+  }
+
+  .paper {
+    display: grid;
+    gap: var(--s-200);
+    padding: var(--s-400) var(--s-300);
+  }
+
+  .paper__venue {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-75) var(--s-200);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .paper__journal {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .paper__year {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .paper__title {
+    max-width: 30ch;
+    color: var(--navy);
+  }
+
+  .paper__authors {
+    max-width: 80ch;
+    font-size: var(--text-sm);
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .paper__self {
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .paper__locator {
+    color: var(--muted);
+  }
+
+  .paper__finding {
+    display: grid;
+    gap: var(--s-75);
+    margin-top: var(--s-200);
+    padding: var(--s-300);
+    border-left: 3px solid var(--blue);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    background: var(--pale);
+  }
+
+  .paper__finding .t-lead {
+    max-width: 68ch;
+    color: var(--navy);
+  }
+
+  .paper__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-100) var(--s-300);
+    margin-top: var(--s-200);
+  }
+
+  .copy-btn[hidden] {
+    display: none;
+  }
+
+  .copy-btn__icon {
+    display: inline-flex;
+  }
+
+  .copy-btn__icon--done,
+  .copy-btn.is-done .copy-btn__icon--copy {
+    display: none;
+  }
+
+  .copy-btn.is-done .copy-btn__icon--done {
+    display: inline-flex;
+  }
+
+  @media (min-width: 960px) {
+    .paper { padding: var(--s-600); }
+  }
+
+
+
+  .contribution {
+    display: grid;
+    gap: var(--s-300);
+    justify-items: start;
+  }
+
+  .contribution__text {
+    max-width: 62ch;
+    color: var(--ink);
+  }
+
+  .did {
+    display: grid;
+    gap: var(--s-300);
+    width: 100%;
+  }
+
+  .did__col {
+    display: grid;
+    align-content: start;
+    gap: var(--s-200);
+    padding: var(--s-400);
+  }
+
+  .did__col--pale {
+    background: var(--pale);
+    border-color: transparent;
+  }
+
+  .did__list {
+    display: grid;
+    gap: var(--s-100);
+  }
+
+  .did__list li {
+    position: relative;
+    padding-left: var(--s-300);
+    color: var(--ink-soft);
+  }
+
+  .did__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  .did__list--open li::before {
+    background: transparent;
+    border: 1.5px solid var(--muted);
+  }
+
+  .talks {
+    display: grid;
+    border-top: var(--hairline) solid var(--border-strong);
+  }
+
+  .talk {
+    display: grid;
+    gap: var(--s-50);
+    padding-block: var(--s-200);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .talk__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-200);
+  }
+
+  .talk__kind {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+
+  .talk__note {
+    color: var(--muted);
+  }
+
+  @media (min-width: 768px) {
+    .did { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+
+  .context {
+    max-width: 72ch;
+  }
+
+  .cite {
+    max-width: 72ch;
+    font-size: var(--text-lg);
+    line-height: var(--lh-lg);
+    color: var(--ink-soft);
+  }
+
+  .cite strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .ids {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-200) var(--s-600);
+    margin-top: var(--s-400);
+    padding-block: var(--s-200);
+    border-block: var(--hairline) solid var(--border);
+  }
+
+  .ids div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-100);
+  }
+
+  .bibtex {
+    margin-top: var(--s-500);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+  }
+
+  .bibtex__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-inline: var(--s-200);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .bibtex__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-75);
+    min-height: 36px;
+    padding: var(--s-50) var(--s-100);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+
+  .bibtex__copy:hover {
+    background: var(--accent-wash);
+    border-color: var(--accent);
+  }
+
+  .bibtex__copy:active {
+    transform: scale(0.98);
+  }
+
+  .bibtex__copy[hidden] {
+    display: none;
+  }
+
+  .bibtex__icon {
+    display: inline-flex;
+    color: var(--accent);
+  }
+
+  .bibtex__icon--done,
+  .bibtex__copy.is-done .bibtex__icon--copy {
+    display: none;
+  }
+
+  .bibtex__copy.is-done .bibtex__icon--done {
+    display: inline-flex;
+  }
+
+  .bibtex pre {
+    padding: var(--s-200);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--lh-lg);
+    color: var(--ink-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .rights {
+    margin-top: var(--s-300);
+    max-width: 68ch;
+  }
+
+</style>

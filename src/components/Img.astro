@@ -1,0 +1,34 @@
+---
+// Responsive image: AVIF and WebP sources with a fallback in the original format, explicit dimensions
+// (no layout shift) and lazy loading unless the image is in the first screen.
+import { Picture } from 'astro:assets';
+import { media, type MediaKey } from '@/data/media';
+
+interface Props {
+  id: MediaKey;
+  /** CSS sizes attribute: how wide the image is displayed at each breakpoint. */
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  class?: string;
+  alt?: string;
+}
+
+const { id, sizes, widths = [480, 800, 1200, 1600], eager = false, class: className, alt } = Astro.props;
+const item = media[id];
+const available = widths.filter((w) => w < item.src.width);
+const finalWidths = [...available, item.src.width];
+---
+
+<Picture
+  src={item.src}
+  alt={alt ?? item.alt}
+  formats={['avif', 'webp']}
+  widths={finalWidths}
+  sizes={sizes}
+  quality={72}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding={eager ? 'sync' : 'async'}
+  class={className}
+/>

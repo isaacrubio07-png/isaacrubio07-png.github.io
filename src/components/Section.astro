@@ -1,0 +1,77 @@
+---
+// Section frame: a numbered mono label and a strong heading across the top, optional aside to the right,
+// content at full width below. The tone sets the background: white (default) or ice. V3: 'navy' is kept as an
+// alias of 'ice' (navy is no longer a section background).
+interface Props {
+  id?: string;
+  num?: string;
+  label: string;
+  title?: string;
+  tone?: 'white' | 'ice' | 'navy';
+  ruled?: boolean;
+  /** Kept for compatibility with earlier pages; the head is no longer sticky. */
+  sticky?: boolean;
+  class?: string;
+}
+const { id, label, title, tone = 'white', ruled = true, class: className } = Astro.props;
+const headingId = id ? `${id}-heading` : undefined;
+const hasAside = Astro.slots.has('aside');
+---
+
+<section
+  id={id}
+  class:list={[
+    'section',
+    { 'section--ruled': ruled && tone === 'white', 'section--ice': tone === 'ice' || tone === 'navy' },
+    className,
+  ]}
+  aria-labelledby={title ? headingId : undefined}
+>
+  <div class="wrap">
+    <header class:list={['section__head', { 'section__head--split': hasAside }]}>
+      <div class="section__heading">
+        <p class="t-eyebrow section__label">{label}</p>
+        {title && <h2 id={headingId} class="t-h2 section__title">{title}</h2>}
+      </div>
+      {hasAside && <div class="section__aside"><slot name="aside" /></div>}
+    </header>
+    <div class="section__body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .section__head {
+    display: grid;
+    gap: var(--s-200) var(--col-gap);
+    margin-bottom: var(--s-500);
+  }
+
+  .section__tick {
+    width: 24px;
+    height: 1px;
+    align-self: center;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .section__title {
+    margin-top: var(--s-100);
+    max-width: 28ch;
+  }
+
+  .section__aside {
+    max-width: 52ch;
+  }
+
+  @media (min-width: 1024px) {
+    .section__head--split {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+    .section__head--split .section__heading { grid-column: 1 / span 7; }
+    .section__head--split .section__aside { grid-column: 8 / -1; }
+    .section__head { margin-bottom: var(--s-600); }
+  }
+</style>

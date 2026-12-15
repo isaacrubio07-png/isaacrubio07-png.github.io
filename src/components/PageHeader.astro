@@ -1,0 +1,95 @@
+---
+// Opening block of an inner page (V3): a light band under the navigation with breadcrumb, title and introduction.
+// Compact on purpose: the content of the page starts within the first screen.
+import { inline } from '@/utils/inline';
+
+interface Crumb {
+  name: string;
+  href?: string;
+}
+interface Props {
+  crumbs: Crumb[];
+  title: string;
+  intro?: string;
+  kicker?: string;
+  /** Renders the title one step smaller, for long titles. */
+  compact?: boolean;
+}
+const { crumbs, title, intro, kicker, compact = false } = Astro.props;
+---
+
+<header class="page-head">
+  <div class="wrap page-head__inner">
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs">
+        <li><a href="/">Home</a></li>
+        {
+          crumbs.map((crumb) => (
+            <li>
+              <span aria-hidden="true">/</span>
+              {crumb.href ? <a href={crumb.href}>{crumb.name}</a> : <span aria-current="page">{crumb.name}</span>}
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    {kicker && <p class="page-head__kicker enter">{kicker}</p>}
+    <h1 class:list={[compact ? 't-h2' : 't-h1', 'page-head__title', 'enter']} set:html={inline(title)} />
+    {intro && <p class="t-lead page-head__intro enter" style="--i:1" set:html={inline(intro)} />}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-head {
+    padding-block: var(--s-500) var(--s-600);
+    background: var(--sci-white);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .page-head__inner > * {
+    max-width: 62rem;
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-75);
+    margin-bottom: var(--s-300);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    gap: var(--s-75);
+  }
+
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  .crumbs [aria-current='page'] {
+    color: var(--ink);
+  }
+
+  .page-head__kicker {
+    margin-bottom: var(--s-100);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  .page-head__intro {
+    margin-top: var(--s-200);
+    max-width: 64ch;
+  }
+</style>

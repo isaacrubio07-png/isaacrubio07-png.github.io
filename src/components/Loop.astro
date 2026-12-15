@@ -1,0 +1,159 @@
+---
+// The research loop (V3): Perturb → Measure → Predict → Validate. A drawn cycle next to the same four steps as
+// text. It explains a method and a future direction; it does not show data.
+interface Step {
+  title: string;
+  text: string;
+}
+interface Props {
+  steps: [Step, Step, Step, Step];
+  label: string;
+}
+const { steps, label } = Astro.props;
+const c = 150;
+const r = 104;
+// Nodes at top, right, bottom and left; arcs run clockwise between them with a gap around each node.
+const pos = [
+  [c, c - r],
+  [c + r, c],
+  [c, c + r],
+  [c - r, c],
+];
+const gap = 0.42; // radians kept free around each node
+const arcs = [0, 1, 2, 3].map((i) => {
+  const a0 = -Math.PI / 2 + (i * Math.PI) / 2 + gap;
+  const a1 = -Math.PI / 2 + ((i + 1) * Math.PI) / 2 - gap;
+  const p = (a: number) => [c + r * Math.cos(a), c + r * Math.sin(a)];
+  const [x0, y0] = p(a0);
+  const [x1, y1] = p(a1);
+  // Arrowhead at the end of the arc, pointing along the tangent.
+  const t = a1 + Math.PI / 2;
+  const back = (d: number, side: number) => [
+    x1 - d * Math.cos(t) + side * 5 * Math.cos(a1),
+    y1 - d * Math.sin(t) + side * 5 * Math.sin(a1),
+  ];
+  const [hx0, hy0] = back(9, 1);
+  const [hx1, hy1] = back(9, -1);
+  const f = (n: number) => n.toFixed(1);
+  return {
+    arc: `M${f(x0)} ${f(y0)} A${r} ${r} 0 0 1 ${f(x1)} ${f(y1)}`,
+    head: `M${f(hx0)} ${f(hy0)} L${f(x1)} ${f(y1)} L${f(hx1)} ${f(hy1)}`,
+  };
+});
+---
+
+<figure class="loop">
+  <svg class="loop__art" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+    <circle cx={c} cy={c} r="46" class="loop__core" />
+    <text x={c} y={c - 4} class="loop__core-text">human</text>
+    <text x={c} y={c + 12} class="loop__core-text">cells</text>
+    {arcs.map((a) => <g class="loop__arc"><path d={a.arc} /><path d={a.head} /></g>)}
+    {
+      pos.map(([x, y], i) => (
+        <g class="loop__node">
+          <circle cx={x} cy={y} r="30" />
+          <text x={x} y={(y ?? 0) + 4}>{steps[i]?.title}</text>
+        </g>
+      ))
+    }
+  </svg>
+  <ol class="loop__steps" aria-label={label}>
+    {
+      steps.map((step, i) => (
+        <li>
+          <span class="loop__num" aria-hidden="true">{i + 1}</span>
+          <span class="loop__title">{step.title}</span>
+          <span class="loop__text">{step.text}</span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .loop {
+    display: grid;
+    gap: var(--s-400);
+    align-items: center;
+  }
+
+  .loop__art {
+    width: min(300px, 100%);
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .loop__core {
+    fill: var(--pale);
+    stroke: var(--border-strong);
+  }
+
+  .loop__core-text {
+    font: 500 12px var(--font-sans);
+    fill: var(--navy-2);
+    text-anchor: middle;
+  }
+
+  .loop__arc path {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .loop__node circle {
+    fill: var(--white);
+    stroke: var(--navy);
+    stroke-width: 1.5;
+  }
+
+  .loop__node text {
+    font: 600 11.5px var(--font-display);
+    fill: var(--navy);
+    text-anchor: middle;
+  }
+
+  .loop__steps {
+    display: grid;
+    gap: var(--s-200);
+  }
+
+  .loop__steps li {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    column-gap: var(--s-100);
+  }
+
+  .loop__num {
+    grid-row: span 2;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .loop__title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .loop__text {
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .loop {
+      grid-template-columns: 300px 1fr;
+      gap: var(--s-600);
+    }
+  }
+</style>

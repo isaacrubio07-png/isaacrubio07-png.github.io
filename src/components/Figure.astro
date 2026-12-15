@@ -1,0 +1,23 @@
+---
+import Img from './Img.astro';
+import { media, type Media, type MediaKey } from '@/data/media';
+
+interface Props {
+  id: MediaKey;
+  sizes: string;
+  widths?: number[];
+  /** Draws a hairline around interface screenshots so that white screens keep an edge on the page. */
+  frame?: boolean;
+  caption?: string | false;
+  eager?: boolean;
+  class?: string;
+}
+
+const { id, sizes, widths, frame = false, caption, eager = false, class: className } = Astro.props;
+const text = caption === false ? undefined : (caption ?? (media[id] as Media).caption);
+---
+
+<figure class:list={['figure', { 'figure--frame': frame }, className]}>
+  <Img id={id} sizes={sizes} widths={widths} eager={eager} />
+  {text && <figcaption class="t-caption">{text}</figcaption>}
+</figure>

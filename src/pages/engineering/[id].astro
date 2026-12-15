@@ -1,0 +1,447 @@
+---
+// Engineering case study (V3; V3.1: optional cover, outputs, business relevance; V3.2: role by responsibility): problem, scope, architecture, decisions, my role, testing, demonstration,
+// status and limitations. Facts: src/data/engineering.ts and the projects collection.
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import Figure from '@/components/Figure.astro';
+import Status from '@/components/Status.astro';
+import Icon from '@/components/Icon.astro';
+import Arch from '@/components/Arch.astro';
+import Flow from '@/components/Flow.astro';
+import BrandMark from '@/components/BrandMark.astro';
+import { caseById } from '@/data/engineering';
+import type { MediaKey } from '@/data/media';
+import { creativeWorkSchema } from '@/utils/schema';
+
+export async function getStaticPaths() {
+  const { cases } = await import('@/data/engineering');
+  return cases.map((entry) => ({ params: { id: entry.id } }));
+}
+
+const { id } = Astro.params as { id: string };
+const study = caseById(id);
+const project = (await getEntry('projects', id)) as CollectionEntry<'projects'> | undefined;
+if (!study || !project) throw new Error(`Missing engineering case: ${id}`);
+const data = project.data;
+const { Content } = await render(project);
+const studio = id === 'briga-sales-os' || id === 'document-automation' ? await getEntry('projects', 'briga-studio') : undefined;
+
+const all = (await getCollection('projects')).filter((entry) => entry.data.kind === 'case').sort((a, b) => a.data.order - b.data.order);
+const index = all.findIndex((entry) => entry.id === id);
+const next = all[(index + 1) % all.length];
+const gallery = data.gallery.filter((key) => key !== data.cover) as MediaKey[];
+const isRender = id === 'residential-visualization';
+const crumb = data.shortTitle ?? data.title;
+const hasDemo = isRender || Boolean(data.cover) || Boolean(study.outputs);
+---
+
+<Base
+  title={crumb}
+  description={data.seoDescription}
+  jsonLd={[creativeWorkSchema(project, Astro.site)]}
+  breadcrumbs={[
+    { name: 'Engineering', href: '/engineering/' },
+    { name: crumb, href: `/engineering/${id}/` },
+  ]}
+>
+  <PageHeader crumbs={[{ name: 'Engineering', href: '/engineering/' }, { name: crumb }]} kicker="Technical case study" title={data.title} intro={data.oneLine}>
+    <dl class="spec">
+      <div><dt>Status</dt><dd><Status label={data.status} /></dd></div>
+      <div><dt>My role</dt><dd>{data.role}</dd></div>
+      <div><dt>Year</dt><dd>{data.dates}</dd></div>
+      {data.stack.length > 0 && <div class="spec__wide"><dt>Built with</dt><dd>{data.stack.join(' · ')}</dd></div>}
+    </dl>
+  </PageHeader>
+
+  <!-- Problem and scope -->
+  <section class="section" aria-labelledby="problem-heading">
+    <div class="wrap case-grid">
+      <div>
+        <h2 id="problem-heading" class="t-eyebrow">Problem</h2>
+        <p class="t-lead case-lead">{study.problem}</p>
+      </div>
+      <div>
+        <h2 class="t-eyebrow">Scope</h2>
+        <p class="t-body case-body">{study.scope}</p>
+        <div class="prose case-body"><Content /></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture or pipeline -->
+  <Section id="architecture" label={study.pipeline ? 'Pipeline' : 'System architecture'} title={study.pipeline ? 'How the result is produced' : 'How the system is put together'} tone="ice">
+    {study.architecture && <Arch label={study.architecture.label} layers={study.architecture.layers} note={study.architecture.note} />}
+    {study.pipeline && <Flow label={study.pipeline.label} steps={study.pipeline.steps} note={study.pipeline.note} />}
+  </Section>
+
+  <!-- Decisions -->
+  <Section id="decisions" label="Technical decisions" title="Why it is built this way">
+    <ul class="decisions">
+      {
+        study.decisions.map((decision) => (
+          <li class="panel decision">
+            <h3 class="t-title">{decision.title}</h3>
+            <p class="t-small">{decision.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <!-- Contribution -->
+  <Section id="contribution" label="Individual contribution" title="My role" tone="ice">
+    <div class="split">
+      <div class="panel split__col">
+        <h3 class="t-title">What I did</h3>
+        <dl class="roles">
+          {study.mine.map((item) => (<div><dt>{item.role}</dt><dd>{item.text}</dd></div>))}
+        </dl>
+      </div>
+      <div class="panel split__col">
+        <h3 class="t-title">{study.agentsTitle ?? 'How it was built'}</h3>
+        <p class="t-body">{study.agents}</p>
+        <a class="arrow-link" href="/engineering/#how-i-build">How I build<Icon name="arrow-right" class="icon--move" /></a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Testing -->
+  <Section id="testing" label="Testing and validation" title="How it was checked">
+    <ul class="checks">{study.testing.map((item) => <li>{item}</li>)}</ul>
+    {study.testingNote && <p class="t-caption checks__note">{study.testingNote}</p>}
+  </Section>
+
+  <!-- Demonstration -->
+  {hasDemo && (
+  <Section id="demonstration" label={study.outputs ? 'Output' : 'Demonstration'} title={study.outputs ? 'What one course definition produces' : isRender ? 'An excerpt of the result' : 'Screens from the system'} tone="ice">
+    {
+      study.outputs ? (
+        <ul class="outputs">{study.outputs.map((item) => <li class="panel">{item}</li>)}</ul>
+      ) : isRender ? (
+        <figure class="figure video">
+          <video
+            controls
+            playsinline
+            muted
+            preload="none"
+            width="1280"
+            height="720"
+            poster="/media/residential-walkthrough-poster.jpg"
+            aria-label="Excerpt of the rendered walkthrough: kitchen, living room, staircase and bedroom."
+          >
+            <source src="/media/residential-walkthrough.mp4" type="video/mp4" />
+            <p>
+              Your browser cannot play this video.
+              <a class="link" href="/media/residential-walkthrough.mp4">Download the excerpt (MP4, 2 MB)</a>.
+            </p>
+          </video>
+          <figcaption class="t-caption">
+            Excerpt of 28 seconds from the walkthrough, interiors only, without sound. On-screen notes in Spanish mark
+            elements that are visual hypotheses. {data.caption}
+          </figcaption>
+        </figure>
+      ) : data.cover && (
+        <Figure id={data.cover as MediaKey} frame sizes="(min-width: 1248px) 1100px, 100vw" widths={[640, 960, 1280]} caption={data.caption} />
+      )
+    }
+    {
+      gallery.length > 0 && (
+        <div class:list={['gallery', `gallery--${gallery.length}`]}>
+          {gallery.map((key) => (
+            <Figure id={key} frame={!isRender} sizes="(min-width: 768px) 50vw, 100vw" widths={[480, 800, 1200]} />
+          ))}
+        </div>
+      )
+    }
+  </Section>
+  )}
+
+  <!-- Status and limitations -->
+  <Section id="status" label="Current status" title="Where it stands">
+    <div class="status-grid">
+      <div>
+        <Status label={data.status} />
+        <p class="t-lead status-grid__text">{study.current}</p>
+        {study.relevance && <p class="t-body status-grid__text"><strong>Why it matters for the business.</strong> {study.relevance}</p>}
+      </div>
+      <div>
+        <h3 class="t-title">Limitations</h3>
+        <ul class="ticks ticks--plain">{study.limitations.map((item) => <li>{item}</li>)}</ul>
+      </div>
+    </div>
+  </Section>
+
+  {
+    studio && (
+      <Section id="context" label="Business context" title={studio.data.title} tone="ice">
+        <div class="context panel">
+          <BrandMark name="briga" class="context__mark" />
+          <div>
+            <p class="t-body">
+              {id === 'briga-sales-os' ? 'Sales OS is built for' : 'This system runs inside'} BRIGA Studio, the company I founded in June 2026 and run as {studio.data.role}. It is
+              a B2B company in operation that produces training materials, websites and administrative systems for
+              firms in civil protection, industrial safety and EHS in Mexico.
+            </p>
+            {studio.data.externalUrl && (
+              <a class="arrow-link" href={studio.data.externalUrl} rel="noopener">
+                {studio.data.externalLabel}
+                <Icon name="arrow-up-right" class="icon--out" />
+                <span class="visually-hidden"> (external site)</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </Section>
+    )
+  }
+
+  {
+    next && next.id !== id && (
+      <nav class="section next" aria-label="Next case study">
+        <div class="wrap">
+          <a class="next__link" href={`/engineering/${next.id}/`}>
+            <span class="t-eyebrow">Next case study</span>
+            <span class="t-h3 next__title">{next.data.shortTitle ?? next.data.title}</span>
+            <span class="t-small">{next.data.oneLine}</span>
+            <Icon name="arrow-right" class="next__arrow" />
+          </a>
+        </div>
+      </nav>
+    )
+  }
+</Base>
+
+<style>
+  .spec {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-200) var(--s-500);
+    margin-top: var(--s-400);
+  }
+
+  .spec dt {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .spec dd {
+    margin-top: var(--s-50);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .case-grid {
+    display: grid;
+    gap: var(--s-500) var(--col-gap);
+  }
+
+  .case-lead,
+  .case-body {
+    margin-top: var(--s-100);
+  }
+
+  .case-body + .case-body {
+    margin-top: var(--s-200);
+  }
+
+  .decisions {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .decision {
+    padding: var(--s-300);
+  }
+
+  .decision .t-small {
+    margin-top: var(--s-100);
+  }
+
+  .split {
+    display: grid;
+    gap: var(--s-300);
+    align-items: start;
+  }
+
+  .split__col {
+    display: grid;
+    align-content: start;
+    gap: var(--s-200);
+    padding: var(--s-400);
+  }
+
+  .roles {
+    display: grid;
+    gap: var(--s-200);
+  }
+
+  .roles dt {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .roles dd {
+    margin-top: var(--s-25);
+    color: var(--ink-soft);
+  }
+
+  .ticks {
+    display: grid;
+    gap: var(--s-100);
+  }
+
+  .ticks li {
+    position: relative;
+    padding-left: var(--s-400);
+    color: var(--ink-soft);
+  }
+
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.45em;
+    width: 12px;
+    height: 7px;
+    border-left: 2px solid var(--blue);
+    border-bottom: 2px solid var(--blue);
+    transform: rotate(-45deg);
+  }
+
+  .ticks--plain li::before {
+    width: 8px;
+    height: 2px;
+    top: 0.75em;
+    border: 0;
+    background: var(--muted);
+    transform: none;
+  }
+
+  .checks {
+    display: grid;
+    gap: var(--s-200);
+    counter-reset: check;
+  }
+
+  .checks li {
+    padding: var(--s-200) var(--s-300);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--ink-soft);
+  }
+
+  .checks__note {
+    margin-top: var(--s-200);
+  }
+
+  .outputs {
+    display: grid;
+    gap: var(--s-200);
+  }
+
+  .outputs li {
+    padding: var(--s-300);
+    font-weight: 500;
+    color: var(--navy);
+  }
+
+  .gallery {
+    display: grid;
+    gap: var(--s-300);
+    margin-top: var(--s-300);
+  }
+
+  .video video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: var(--navy-2);
+    border-radius: var(--radius-lg);
+  }
+
+  .status-grid {
+    display: grid;
+    gap: var(--s-500) var(--col-gap);
+  }
+
+  .status-grid__text {
+    margin-top: var(--s-200);
+    max-width: 52ch;
+  }
+
+  .status-grid .t-title + .ticks {
+    margin-top: var(--s-200);
+  }
+
+  .context {
+    display: grid;
+    gap: var(--s-300);
+    align-items: center;
+    padding: var(--s-400);
+  }
+
+  .context :global(.context__mark) {
+    width: 180px;
+  }
+
+  .context .arrow-link {
+    margin-top: var(--s-100);
+  }
+
+  .next {
+    border-top: var(--hairline) solid var(--border);
+  }
+
+  .next__link {
+    position: relative;
+    display: grid;
+    gap: var(--s-75);
+    padding-right: var(--s-600);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .next__title {
+    transition: color var(--dur) var(--ease);
+  }
+
+  .next__link:hover .next__title {
+    color: var(--blue);
+  }
+
+  .next__link :global(.next__arrow) {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    color: var(--blue);
+    transform: translateY(-50%);
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .next__link:hover :global(.next__arrow) {
+    transform: translate(6px, -50%);
+  }
+
+  @media (min-width: 768px) {
+    .decisions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .split { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+    .gallery--2 { grid-template-columns: 1.6fr 1fr; align-items: start; }
+    .gallery--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .outputs { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+    .context { grid-template-columns: 200px 1fr; }
+  }
+
+  @media (min-width: 1024px) {
+    .case-grid { grid-template-columns: 1fr 1fr; }
+    .status-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>

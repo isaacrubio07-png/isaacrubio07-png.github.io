@@ -1,0 +1,50 @@
+---
+// Official logos used on the site, inlined from src/assets/brands/ without changes to their shapes or colours.
+// Provenance, licence or authorization of each file: 03_CONTENT/INSTITUTIONAL_ASSETS_REGISTER.md (documentation
+// project). Only marks with sufficient permission are listed here; institutions without it appear as text.
+const sources = import.meta.glob<string>('../assets/brands/*.svg', { query: '?raw', import: 'default', eager: true });
+
+const marks = {
+  briga: { file: 'briga-studio.svg', label: 'BRIGA Studio' },
+} as const;
+
+interface Props {
+  name: keyof typeof marks;
+  class?: string;
+  /** Decorative when the brand name is already written next to the mark. */
+  decorative?: boolean;
+}
+
+const { name, class: className, decorative = false } = Astro.props;
+const mark = marks[name];
+const raw = sources[`../assets/brands/${mark.file}`];
+if (!raw) throw new Error(`Missing brand file: ${mark.file}`);
+// Drop the fixed size, the title and the root role so the wrapper controls size and accessibility.
+const inner = raw
+  .replace(/<title>[\s\S]*?<\/title>/, '')
+  .replace(/<svg([^>]*?)\swidth="[^"]*"/, '<svg$1')
+  .replace(/<svg([^>]*?)\sheight="[^"]*"/, '<svg$1')
+  .replace(/<svg([^>]*?)\srole="[^"]*"/, '<svg$1')
+  .replace(/<svg([^>]*?)\saria-label="[^"]*"/, '<svg$1')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+
+{
+  decorative ? (
+    <span class:list={['brand', className]} set:html={inner} />
+  ) : (
+    <span class:list={['brand', className]} role="img" aria-label={mark.label} set:html={inner} />
+  )
+}
+
+<style>
+  .brand {
+    display: inline-block;
+    line-height: 0;
+  }
+
+  .brand :global(svg) {
+    width: 100%;
+    height: auto;
+  }
+</style>

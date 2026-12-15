@@ -1,0 +1,160 @@
+---
+// Engineering & entrepreneurship (V3.1): technical case studies, the companies, smaller projects and a short note
+// on how I build. MECAPP is a smaller project (no case page since V3.1).
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import Status from '@/components/Status.astro';
+import Icon from '@/components/Icon.astro';
+import BrandMark from '@/components/BrandMark.astro';
+import { howIBuild } from '@/data/engineering';
+import { otherWork, projectsIntro, seo, ventures } from '@/data/site';
+import type { MediaKey } from '@/data/media';
+
+const cases = (await getCollection('projects')).filter((entry) => entry.data.kind === 'case').sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base title={seo.projects.title} description={seo.projects.description} breadcrumbs={[{ name: 'Engineering', href: '/engineering/' }]}>
+  <PageHeader crumbs={[{ name: 'Engineering' }]} kicker="Systems · Companies · Visualization" title="Engineering & entrepreneurship" intro={projectsIntro} />
+
+  <Section id="cases" label="Selected technical case studies" title="Systems I have designed and directed" ruled={false}>
+    <div class="cases">
+      {
+        cases.map((entry, i) => (
+          <div data-reveal>
+            <ProjectCard
+              layout={i === 0 ? 'wide' : 'stacked'}
+              href={`/engineering/${entry.id}/`}
+              title={entry.data.shortTitle ?? entry.data.title}
+              oneLine={entry.data.oneLine}
+              status={entry.data.status}
+              role={entry.data.role}
+              image={entry.data.cover as MediaKey | undefined}
+              glyph={entry.data.glyph}
+              ratio="16 / 10"
+              sizes={i === 0 ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 768px) 50vw, 100vw'}
+              heading="h3"
+            />
+          </div>
+        ))
+      }
+    </div>
+    <p class="how" id="how-i-build"><strong>{howIBuild.title}.</strong> {howIBuild.lead}</p>
+  </Section>
+
+  <Section id="companies" label="Companies" title="Companies I founded or co-founded" tone="ice">
+    <ul class="ventures">
+      {
+        ventures.map((venture) => (
+          <li class="panel venture">
+            {venture.brand && <BrandMark name="briga" class="venture__mark" />}
+            <p class="t-label">{venture.dates}</p>
+            <h3 class="t-h3">{venture.name}</h3>
+            <p class="venture__role">{venture.role}</p>
+            <p class="t-small">{venture.text}</p>
+            {
+              venture.href.startsWith('/') ? (
+                <a class="arrow-link" href={venture.href}>{venture.hrefLabel}<Icon name="arrow-right" class="icon--move" /></a>
+              ) : (
+                <a class="arrow-link" href={venture.href} rel="noopener">
+                  {venture.hrefLabel}
+                  <Icon name="arrow-up-right" class="icon--out" />
+                  <span class="visually-hidden"> (external site)</span>
+                </a>
+              )
+            }
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section id="smaller" label="Smaller projects" title="Also built">
+    <ul class="smaller">
+      {
+        otherWork.map((item) => (
+          <li class="panel smaller__item">
+            <Status label={item.status} />
+            <h3 class="t-title">{item.title}</h3>
+            <p class="t-small">{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+</Base>
+
+<style>
+  .cases {
+    display: grid;
+    gap: var(--s-600) var(--col-gap);
+  }
+
+  .smaller {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .smaller__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-100);
+    padding: var(--s-300);
+  }
+
+  .smaller__item .t-title {
+    margin-top: var(--s-50);
+  }
+
+  .how {
+    max-width: 72ch;
+    margin-top: var(--s-600);
+    padding: var(--s-300);
+    border-radius: var(--radius-lg);
+    background: var(--pale);
+    color: var(--ink-soft);
+  }
+
+  .how strong {
+    color: var(--navy);
+  }
+
+  .ventures {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .venture {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--s-75);
+    padding: var(--s-400) var(--s-300);
+  }
+
+  .venture :global(.venture__mark) {
+    width: 140px;
+    margin-bottom: var(--s-100);
+  }
+
+  .venture__role {
+    font-weight: 500;
+    color: var(--navy-2);
+  }
+
+  .venture .arrow-link {
+    margin-top: var(--s-100);
+  }
+
+  @media (min-width: 768px) {
+    .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cases > :first-child { grid-column: 1 / -1; }
+    .smaller { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1024px) {
+    .ventures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

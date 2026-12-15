@@ -1,0 +1,10 @@
+---
+// Status label. "open" marks work that is not finished or not built: the marker is hollow.
+interface Props {
+  label: string;
+}
+const { label } = Astro.props;
+const open = /not built|pending|in development|prototype/i.test(label);
+---
+
+<span class:list={['status', { 'status--open': open }]}>{label}</span>

@@ -1,0 +1,326 @@
+---
+// Research (V3): research direction, experimental biology case studies, computational biology, and methods
+// (direct experience vs exposure). Case content: src/content/research/*.md (editorial master in 03_CONTENT).
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import Figure from '@/components/Figure.astro';
+import FactList from '@/components/FactList.astro';
+import Loop from '@/components/Loop.astro';
+import Flow from '@/components/Flow.astro';
+import ResearchCase from '@/components/ResearchCase.astro';
+import Icon from '@/components/Icon.astro';
+import { cvPdf, education, interests, profile, researchIntro, seo, skillsMatrix } from '@/data/site';
+
+const entries = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const byId = Object.fromEntries(entries.map((entry) => [entry.id, entry]));
+const mgh = byId.mgh;
+const ucsd = byId.ucsd;
+const computational = byId.computational;
+const clubes = byId.clubes;
+if (!mgh || !ucsd || !computational || !clubes) throw new Error('A research entry is missing.');
+const [p1, p2, p3, p4] = interests.loop;
+if (!p1 || !p2 || !p3 || !p4) throw new Error('The research loop needs four steps.');
+
+const jump = [
+  { href: '#direction', label: 'Research direction' },
+  { href: '#experimental', label: 'Experimental biology' },
+  { href: '#computational-biology', label: 'Computational biology' },
+  { href: '#skills', label: 'Methods' },
+];
+
+// General workflows (methods, not results).
+const mghFlow = [
+  { title: 'Human iPSC-derived cells', text: 'Neurons and glia, produced by the laboratory', muted: true },
+  { title: 'Targeted knockdown', text: 'Reduce one RNA-binding protein', muted: true },
+  { title: 'Molecular readout', text: 'RNA extraction, cDNA, RT-qPCR and Western blot: my part' },
+  { title: 'Interpretation', text: 'Preliminary, with my supervisors' },
+];
+const compFlow = [
+  { title: 'Dataset curation', text: 'Labeled protein set from public resources' },
+  { title: 'ESM-2 embeddings', text: 'One vector per protein sequence' },
+  { title: 'Homology-aware split', text: 'Similar sequences kept on one side' },
+  { title: 'Logistic regression', text: 'Trained on the training partition' },
+  { title: 'Held-out evaluation', text: 'Proteins the model has never seen' },
+  { title: 'Expression evidence', text: 'Public RNA-seq, added afterwards, not used for training', muted: true },
+];
+const choices = [
+  {
+    title: 'Homology-aware partitioning',
+    text: 'Proteins that share much of their sequence are kept on the same side of the split. Otherwise a model can score well by recognizing near-copies of its training data, a common form of data leakage in protein machine learning.',
+  },
+  {
+    title: 'A simple model on a pretrained representation',
+    text: 'Logistic regression on frozen ESM-2 embeddings tests how much of the signal is already in the representation, and it keeps the classifier easy to inspect.',
+  },
+  {
+    title: 'Evidence that does not come from sequence',
+    text: 'Public RNA-seq data from retina and retinal organoids is an independent line of evidence: it shows whether a prioritized protein is expressed in the tissue of interest.',
+  },
+];
+---
+
+<Base title={seo.research.title} description={seo.research.description} breadcrumbs={[{ name: 'Research', href: '/research/' }]}>
+  <PageHeader crumbs={[{ name: 'Research' }]} kicker="Experimental biology · Computational biology" title="Research" intro={researchIntro}>
+    <nav class="jump" aria-label="On this page">
+      <ul>{jump.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+    </nav>
+  </PageHeader>
+
+  <!-- Research direction -->
+  <Section id="direction" label="Research direction" title="Perturb, measure, predict, validate" ruled={false}>
+    <p slot="aside" class="t-body">{interests.lead}</p>
+    <Loop steps={[p1, p2, p3, p4]} label="The research loop, step by step" />
+    <p class="caveat">{interests.caveat}</p>
+    <ol class="areas">
+      {
+        interests.areas.map((area, i) => (
+          <li class="panel area" data-reveal>
+            <span class="area__num">{i + 1}</span>
+            <h3 class="t-title">{area.title}</h3>
+            <p class="t-small">{area.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="goal t-body"><strong>Long term.</strong> {profile.longTerm}</p>
+  </Section>
+
+  <!-- Experimental biology -->
+  <Section id="experimental" label="Experimental biology" title="Two laboratory case studies" tone="ice">
+    <div class="cases">
+      <ResearchCase entry={mgh} heading={mgh.data.institution} sub={`${mgh.data.title} · ${mgh.data.unit}`}>
+        <Flow label="General workflow of the knockdown experiments" steps={mghFlow} note="General workflow of the experiments." vertical />
+      </ResearchCase>
+      <hr class="rule" />
+      <ResearchCase entry={ucsd} heading={ucsd.data.institution} sub={`${ucsd.data.title} · ${ucsd.data.unit}`}>
+        <Figure id="PORT-01" sizes="(min-width: 1024px) 360px, 80vw" widths={[320, 480, 720]} />
+        <a slot="after" class="arrow-link" href="/publications/">The publication and what I did<Icon name="arrow-right" class="icon--move" /></a>
+      </ResearchCase>
+    </div>
+  </Section>
+
+  <!-- Computational biology -->
+  <Section id="computational-biology" label="Computational biology" title="From a course project to directed workflows">
+    <p slot="aside" class="t-body">
+      My computational work began in 2024 with a course on protein language models. In 2026 I proposed and directed a
+      project that combines sequence-based machine learning with transcriptomic evidence, built through AI-assisted
+      development.
+    </p>
+    <div class="comp">
+      <ResearchCase entry={clubes} heading="Protein language models for neurotransmitter transporter classification" sub="Clubes de Ciencia México · course project" />
+      <hr class="rule" />
+      <ResearchCase entry={computational} heading="Exploratory computational biology project" />
+      <div class="comp__block">
+        <h3 class="t-h3">Workflow</h3>
+        <Flow label="Steps of the protein prioritization workflow" steps={compFlow} note="Steps of the method." />
+      </div>
+      <div class="comp__block">
+        <h3 class="t-title">Design choices</h3>
+        <ul class="choices">
+          {
+            choices.map((choice) => (
+              <li><strong>{choice.title}.</strong> {choice.text}</li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Methods -->
+  <Section id="skills" label="Methods" title="Independent, supervised and exposure" tone="ice">
+    <p slot="aside" class="t-body">
+      Every method is listed once, at the level I can stand behind. <strong>Independently</strong> means work I
+      performed on my own; <strong>supervised</strong>, work done under supervision or shared with a team;
+      <strong>exposure</strong>, work I observed or supported.
+    </p>
+    <div class="skills" role="table" aria-label="Methods by area and level of experience">
+      <div class="skills__row skills__row--head" role="row">
+        <span role="columnheader">Area</span>
+        <span role="columnheader">Independently</span>
+        <span role="columnheader">Supervised</span>
+        <span role="columnheader">Exposure</span>
+      </div>
+      {
+        skillsMatrix.map((row) => (
+          <div class="skills__row" role="row">
+            <span class="skills__area" role="rowheader">{row.area}</span>
+            <span class:list={[{ skills__none: !row.direct }]} role="cell" data-label="Independently">{row.direct || 'None listed'}</span>
+            <span class:list={[{ skills__none: !row.supervised }]} role="cell" data-label="Supervised">{row.supervised || 'None listed'}</span>
+            <span class:list={[{ skills__none: !row.exposure }]} role="cell" data-label="Exposure">{row.exposure || 'None listed'}</span>
+          </div>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Education -->
+  <Section id="education" label="Education" title="Medical training">
+    <FactList
+      facts={[
+        { term: 'Institution', value: education.institution },
+        { term: 'School', value: education.school },
+        { term: 'Program', value: education.program },
+        { term: 'Dates', value: education.dates },
+        { term: 'Status', value: education.status },
+      ]}
+    />
+    <a class="arrow-link edu__cv" href={cvPdf} download>Download the CV (PDF)<Icon name="download-simple" /></a>
+  </Section>
+</Base>
+
+<style>
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-100);
+    margin-top: var(--s-400);
+  }
+
+  .jump a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: var(--s-75) var(--s-200);
+    border: var(--hairline) solid var(--border);
+    border-radius: 999px;
+    background: var(--white);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 500;
+    color: var(--navy);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+
+  .jump a:hover {
+    border-color: var(--blue);
+    background: var(--pale);
+  }
+
+  .caveat {
+    margin-top: var(--s-400);
+    padding: var(--s-200) var(--s-300);
+    border: var(--hairline) dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    color: var(--ink-soft);
+    max-width: 80ch;
+  }
+
+  .areas {
+    display: grid;
+    gap: var(--s-300);
+    margin-top: var(--s-500);
+  }
+
+  .area {
+    display: grid;
+    align-content: start;
+    gap: var(--s-100);
+    padding: var(--s-300);
+  }
+
+  .area__num {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--pale);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .goal {
+    margin-top: var(--s-400);
+    max-width: 80ch;
+  }
+
+  .goal strong {
+    color: var(--ink);
+  }
+
+  .cases {
+    display: grid;
+    gap: var(--s-700);
+  }
+
+  .comp {
+    display: grid;
+    gap: var(--s-600);
+  }
+
+  .comp__block {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .choices {
+    display: grid;
+    gap: var(--s-100);
+    max-width: 72ch;
+    color: var(--ink-soft);
+  }
+
+  .choices strong {
+    color: var(--ink);
+  }
+
+  .skills {
+    border-top: var(--hairline) solid var(--border-strong);
+  }
+
+  .skills__row {
+    display: grid;
+    gap: var(--s-75);
+    padding-block: var(--s-200);
+    border-bottom: var(--hairline) solid var(--border);
+    color: var(--ink-soft);
+  }
+
+  .skills__row--head {
+    display: none;
+  }
+
+  .skills__area {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .skills__row [data-label]::before {
+    content: attr(data-label) ': ';
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--navy-2);
+  }
+
+  .skills__none {
+    color: var(--muted);
+  }
+
+  .edu__cv {
+    margin-top: var(--s-300);
+  }
+
+  @media (min-width: 768px) {
+    .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1024px) {
+    .skills__row { grid-template-columns: 11rem 1.3fr 1.2fr 1fr; gap: var(--s-300); }
+    .skills__row--head {
+      display: grid;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--navy-2);
+    }
+    .skills__row [data-label]::before { content: none; }
+  }
+
+</style>

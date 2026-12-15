@@ -1,0 +1,61 @@
+# Deploys the site to GitHub Pages: https://isaacrubio07-png.github.io/
+#
+# Manual only. Nothing runs on push: every deployment is started by hand from the Actions tab
+# ("Run workflow"), after the publication checklist (docs/DEPLOYMENT.md) is complete.
+# Indexing stays off (noindex, robots Disallow) unless "public_indexing" is set to true for the launch.
+#
+# Actions are pinned to full commit SHAs of their release tags (checked 2026-12-14):
+#   actions/checkout v7.0.1 · withastro/action v6.1.4 · actions/deploy-pages v5.0.1
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_indexing:
+        description: 'Allow search engines to index the site (launch only)'
+        type: choice
+        options: ['false', 'true']
+        default: 'false'
+
+# Least privilege: read the repository; the deploy job alone may write to Pages.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Runs only in the owner's Pages repository, never in a fork or a copy.
+    if: github.repository == 'isaacrubio07-png/isaacrubio07-png.github.io'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install, build, test and upload the site
+        uses: withastro/action@a8b97df764791eb61fbf3338ef713b0e61ae05c5 # v6.1.4
+        with:
+          node-version: 24
+          package-manager: npm
+          build-cmd: npm run check && npm run build && npm test
+        env:
+          SITE_URL: 'https://isaacrubio07-png.github.io'
+          PUBLIC_INDEXING: ${{ inputs.public_indexing }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,210 @@
+---
+// Research case study (V3). Renders only the fields that exist for an entry: question, context, significance,
+// approach, individual contribution, three levels of experience (independent, supervised, exposure), public outcomes, limits, supervision and
+// how it connects to the research direction. The optional slot holds a figure or a methods diagram.
+import type { CollectionEntry } from 'astro:content';
+import Status from './Status.astro';
+import { inline, unbroken } from '@/utils/inline';
+
+interface Props {
+  entry: CollectionEntry<'research'>;
+  heading: string;
+  sub?: string;
+}
+const { entry, heading, sub } = Astro.props;
+const d = entry.data;
+const outcome = d.outcome ?? d.notDisclosed;
+const hasMedia = Astro.slots.has('default');
+// V3.1: three levels, kept apart on purpose.
+const levels = [
+  { label: 'Performed independently', items: d.direct, open: false },
+  { label: 'Under supervision or with the team', items: d.supervised, open: false },
+  { label: 'Exposure', items: d.exposure, open: true },
+].filter((level) => level.items.length > 0);
+---
+
+<article class="rc" id={d.anchor} aria-labelledby={`${d.anchor}-heading`}>
+  <header class="rc__head">
+    <p class="rc__meta">
+      <span class="t-label">{d.dates}</span>
+      {d.location && <span class="t-small">{d.location}</span>}
+      {d.status && <Status label={d.status} />}
+    </p>
+    <h3 id={`${d.anchor}-heading`} class="t-h2 rc__title" set:html={unbroken(heading)} />
+    {sub && <p class="rc__sub">{sub}</p>}
+    {d.titleNote && <p class="t-small rc__note">{d.titleNote}</p>}
+  </header>
+
+  {d.question && (
+    <div class="rc__question">
+      <p class="t-eyebrow">Research question</p>
+      <p class="t-lead rc__q" set:html={inline(d.question)} />
+    </div>
+  )}
+
+  <div class:list={['rc__body', { 'rc__body--media': hasMedia }]}>
+    <dl class="rc__facts">
+      {d.context && (<div><dt>Biological context</dt><dd set:html={inline(d.context)} /></div>)}
+      {d.significance && (<div><dt>Why it matters</dt><dd set:html={inline(d.significance)} /></div>)}
+      {d.approach.length > 0 && (
+        <div>
+          <dt>Approach</dt>
+          <dd><ul class="rc__list">{d.approach.map((item) => <li set:html={inline(item)} />)}</ul></dd>
+        </div>
+      )}
+      {d.supervision && (<div><dt>Supervision</dt><dd>{d.supervision}</dd></div>)}
+    </dl>
+    {hasMedia && <div class="rc__media"><slot /></div>}
+  </div>
+
+  {d.contribution && (
+    <div class="rc__mine">
+      <p class="t-eyebrow">My contribution</p>
+      <p class="t-body" set:html={inline(d.contribution)} />
+      {levels.length > 0 && (
+        <div class:list={['rc__split', `rc__split--${levels.length}`]}>
+          {levels.map((level) => (
+            <div>
+              <p class="rc__k">{level.label}</p>
+              <ul class:list={['rc__list', { 'rc__list--open': level.open }]}>{level.items.map((item) => <li>{item}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )}
+
+  <dl class="rc__facts rc__facts--end">
+    {outcome && (<div><dt>Public outcomes</dt><dd set:html={inline(outcome)} /></div>)}
+    {d.limits && (<div><dt>Limits</dt><dd>{d.limits}</dd></div>)}
+    {d.bridge && (<div><dt>Link to my research direction</dt><dd>{d.bridge}</dd></div>)}
+  </dl>
+  <slot name="after" />
+</article>
+
+<style>
+  .rc {
+    display: grid;
+    gap: var(--s-400);
+  }
+
+  .rc__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-100) var(--s-200);
+  }
+
+  .rc__title {
+    margin-top: var(--s-100);
+    color: var(--navy);
+  }
+
+  .rc__sub {
+    margin-top: var(--s-75);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .rc__note {
+    margin-top: var(--s-50);
+  }
+
+  .rc__question {
+    padding: var(--s-300);
+    border-left: 3px solid var(--blue);
+    background: var(--pale);
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  }
+
+  .rc__q {
+    margin-top: var(--s-75);
+    color: var(--navy);
+    font-weight: 500;
+  }
+
+  .rc__body {
+    display: grid;
+    gap: var(--s-400);
+  }
+
+  .rc__facts {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .rc__facts dt,
+  .rc__k {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 600;
+    color: var(--navy-2);
+  }
+
+  .rc__facts dd {
+    margin-top: var(--s-50);
+    color: var(--ink-soft);
+    max-width: 68ch;
+  }
+
+  .rc__list {
+    display: grid;
+    gap: var(--s-75);
+  }
+
+  .rc__list li {
+    position: relative;
+    padding-left: var(--s-300);
+    color: var(--ink-soft);
+  }
+
+  .rc__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  .rc__list--open li::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--muted);
+  }
+
+  .rc__mine {
+    display: grid;
+    gap: var(--s-200);
+    padding: var(--s-400) var(--s-300);
+    background: var(--white);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .rc__split {
+    display: grid;
+    gap: var(--s-300);
+    margin-top: var(--s-100);
+  }
+
+  .rc__split .rc__list {
+    margin-top: var(--s-100);
+  }
+
+  .rc__media :global(figure) {
+    max-width: 420px;
+  }
+
+  @media (min-width: 768px) {
+    .rc__split--2 { grid-template-columns: 1fr 1fr; }
+    .rc__facts--end { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); column-gap: var(--col-gap); }
+    .rc__mine { padding: var(--s-400); }
+  }
+
+  @media (min-width: 1024px) {
+    .rc__split--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rc__body--media { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: var(--s-600); }
+  }
+</style>

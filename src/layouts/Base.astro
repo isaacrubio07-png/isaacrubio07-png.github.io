@@ -1,0 +1,141 @@
+---
+// Page shell: metadata, structured data, header, footer and the scroll-reveal observer.
+import '@/styles/global.css';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { site } from '@/data/site';
+import { absoluteUrl, indexable, pageTitle } from '@/utils/site';
+import displayUrl from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
+import sansUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
+interface Crumb {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  isHome?: boolean;
+  ogType?: 'website' | 'profile' | 'article';
+  ogImage?: string;
+  /** Forces noindex on this page whatever the environment says (404). */
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>[];
+  breadcrumbs?: Crumb[];
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description,
+  isHome = false,
+  ogType = 'website',
+  ogImage = '/og/default.jpg',
+  noindex = false,
+  jsonLd = [],
+  breadcrumbs = [],
+  bodyClass,
+} = Astro.props;
+
+const fullTitle = pageTitle(title, isHome);
+const canonical = absoluteUrl(Astro.url.pathname, Astro.site);
+const image = absoluteUrl(ogImage, Astro.site);
+const robots = indexable && !noindex ? 'index, follow' : 'noindex, nofollow';
+
+const graph = [...jsonLd];
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Home', href: '/' }, ...breadcrumbs].map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.href, Astro.site),
+    })),
+  });
+}
+const serialize = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="author" content={site.name} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- The identity is light-first: neither the OS dark setting nor forced browser darkening may repaint it. -->
+    <meta name="color-scheme" content="light only" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}. ${site.roleLine}.`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+
+    <slot name="head" />
+    {graph.map((data) => <script type="application/ld+json" set:html={serialize(data)} />)}
+
+    <script is:inline>
+      // Scroll reveals are opt-in: only with an observer available and motion welcome.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-reveal');
+      }
+    </script>
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        if (!root.classList.contains('js-reveal')) return;
+        const items = document.querySelectorAll('[data-reveal]');
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-in');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        items.forEach((item) => observer.observe(item));
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,223 @@
+---
+// Project panel: a wide screenshot, maturity status, title, role and one line. The whole panel is one target.
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import Status from './Status.astro';
+import type { MediaKey } from '@/data/media';
+
+interface Props {
+  href: string;
+  title: string;
+  oneLine: string;
+  status: string;
+  /** A screenshot or render. Without one, the glyph is set as a typographic panel. */
+  image?: MediaKey;
+  glyph?: string;
+  sizes: string;
+  role?: string;
+  /** "wide" places the image beside the text on large screens. */
+  layout?: 'stacked' | 'wide';
+  ratio?: string;
+  heading?: 'h2' | 'h3';
+}
+
+const { href, title, oneLine, status, image, glyph, sizes, role, layout = 'stacked', ratio = '16 / 10', heading: Heading = 'h3' } =
+  Astro.props;
+// V3.2: the glyph "a → b · c → d" is set as a light flow of labeled steps, legible at card size.
+const stages = (glyph ?? '').split('→').map((stage) => stage.split('·').map((item) => item.trim()).filter(Boolean)).filter((stage) => stage.length);
+---
+
+<article class:list={['card', `card--${layout}`]}>
+  <a class:list={['card__media', { 'card__media--glyph': !image }]} href={href} tabindex="-1" aria-hidden="true" style={`aspect-ratio:${ratio}`}>
+    {
+      image ? (
+        <Img id={image} sizes={sizes} alt="" />
+      ) : (
+        <span class:list={['card__flow', { 'card__flow--column': stages.some((stage) => stage.length > 1) }]}>
+          {stages.map((stage, i) => (
+            <>
+              {i > 0 && <Icon name="arrow-right" class="card__arrow" />}
+              <span class:list={['card__stage', { 'card__stage--group': stage.length > 1 }]}>
+                {stage.map((item) => <span class="card__chip">{item}</span>)}
+              </span>
+            </>
+          ))}
+        </span>
+      )
+    }
+  </a>
+  <div class="card__body">
+    <Status label={status} />
+    <Heading class="card__title t-h3">
+      <a href={href}>{title}</a>
+    </Heading>
+    {role && <p class="t-label card__role">{role}</p>}
+    <p class="t-body">{oneLine}</p>
+    <p class="card__more" aria-hidden="true">
+      <span>View case study</span><Icon name="arrow-right" class="icon--move" />
+    </p>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: grid;
+    gap: var(--s-300);
+    align-content: start;
+  }
+
+  .card__media {
+    display: block;
+    overflow: hidden;
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--ice);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+
+  .card__media--glyph {
+    display: grid;
+    text-decoration: none;
+    place-items: center;
+    padding: var(--s-300);
+    background: var(--pale);
+    border-color: #c9daf6;
+  }
+
+  .card__flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-100);
+    max-width: 34rem;
+  }
+
+  /* A step that fans out into several outputs reads top to bottom. */
+  .card__flow--column {
+    flex-direction: column;
+    gap: var(--s-75);
+  }
+
+  .card__flow--column :global(.card__arrow) {
+    transform: rotate(90deg);
+  }
+
+  .card__stage {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--s-75);
+  }
+
+  .card__stage--group {
+    padding: var(--s-75);
+    border: var(--hairline) dashed #9fb8e4;
+    border-radius: var(--radius-lg);
+  }
+
+  .card__chip {
+    padding: var(--s-50) var(--s-100);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 500;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+
+  .card__media :global(.card__arrow) {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--blue);
+  }
+
+  .card:hover .card__media {
+    border-color: #a9bfe9;
+    box-shadow: 0 24px 48px -32px rgb(7 27 54 / 0.5);
+  }
+
+  .card__media :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .card__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform var(--dur-reveal) var(--ease);
+  }
+
+  .card:hover .card__media :global(img) {
+    transform: scale(1.03);
+  }
+
+  .card__body {
+    display: grid;
+    gap: var(--s-100);
+    justify-items: start;
+    align-content: start;
+  }
+
+  .card__title {
+    margin-top: var(--s-75);
+  }
+
+  .card__title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  /* The whole card is one target; the title link carries the accessible name. */
+  .card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover .card__title a {
+    color: var(--blue);
+  }
+
+  .card__role {
+    color: var(--blue-deep);
+  }
+
+  .card__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-75);
+    margin-top: var(--s-100);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .card__more :global(.icon) {
+    color: var(--blue);
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .card:hover .card__more :global(.icon) {
+    transform: translateX(4px);
+  }
+
+  .card:active .card__media {
+    transform: scale(0.995);
+  }
+
+  @media (min-width: 900px) {
+    .card--wide {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: var(--s-600);
+      align-items: center;
+    }
+    .card--wide .card__title { font-size: var(--fs-h2); line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; }
+  }
+</style>

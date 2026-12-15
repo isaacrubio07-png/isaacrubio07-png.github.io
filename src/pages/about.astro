@@ -1,0 +1,280 @@
+---
+// About (V3.2): the personal story in the first person (computational training folded into it), the work beyond
+// the laboratory, why I also build, the long-term direction and endurance sport. Personal photos only.
+import Base from '@/layouts/Base.astro';
+import Section from '@/components/Section.astro';
+import Img from '@/components/Img.astro';
+import Icon from '@/components/Icon.astro';
+import { bio, community, honors, leadership, profile, seo } from '@/data/site';
+import { inline } from '@/utils/inline';
+import { profilePageSchema } from '@/utils/schema';
+
+const goal = profile.longTerm.slice(profile.longTerm.indexOf('My long-term goal'));
+const doctoral = profile.longTerm.slice(0, profile.longTerm.indexOf(' My long-term goal'));
+const [award] = honors;
+const beyond = [
+  { kicker: leadership.dates, title: leadership.heading, role: leadership.role, text: leadership.homeLine, href: '/leadership/#sbf' },
+  { kicker: community.dates, title: community.heading, role: community.role, text: 'A binational student-run free clinic in Tijuana, where I helped coordinate activities and set up free laboratory testing for patients.', href: '/leadership/#community' },
+  award && { kicker: award.year, title: award.title, role: 'Innovation, Science and Technology', text: award.detail, href: '/leadership/#honors' },
+].filter((item): item is NonNullable<typeof item> => Boolean(item));
+---
+
+<Base
+  title={seo.about.title}
+  description={seo.about.description}
+  ogType="profile"
+  jsonLd={[profilePageSchema(Astro.site, '/about/')]}
+  breadcrumbs={[{ name: 'About', href: '/about/' }]}
+>
+  <header class="about-head">
+    <div class="wrap about-head__grid">
+      <div>
+        <nav aria-label="Breadcrumb">
+          <ol class="crumbs t-small">
+            <li><a href="/">Home</a></li>
+            <li><span aria-hidden="true">/</span> <span aria-current="page">About</span></li>
+          </ol>
+        </nav>
+        <p class="t-eyebrow about-head__kicker">About</p>
+        <h1 class="t-h1 about-head__title">From Tijuana to the bench, and toward computation</h1>
+        <p class="t-lead about-head__statement">{profile.statement}</p>
+        <div class="prose about-head__story">
+          {bio.story.map((paragraph) => <p set:html={inline(paragraph)} />)}
+        </div>
+      </div>
+      <figure class="about-head__photo">
+        <Img id="PORT-12" eager sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 90vw" widths={[380, 570, 760, 1120]} />
+      </figure>
+    </div>
+  </header>
+
+  <!-- Beyond the laboratory -->
+  <Section id="leadership" label="Leadership & impact" title="Beyond the laboratory" ruled={false}>
+    <ul class="beyond">
+      {
+        beyond.map((item) => (
+          <li>
+            <a class="panel beyond__item" href={item.href}>
+              <span class="t-label">{item.kicker}</span>
+              <span class="t-title beyond__title">{item.title}</span>
+              <span class="beyond__role">{item.role}</span>
+              <span class="t-small">{item.text}</span>
+              <span class="beyond__more" aria-hidden="true">Read more<Icon name="arrow-right" class="icon--move" /></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <!-- Building -->
+  <Section id="entrepreneurship" label="Engineering & entrepreneurship" title="Why I also build" tone="ice">
+    <div class="split split--even">
+      <p class="t-body">
+        Alongside medicine and research I run BRIGA Studio and co-founded SegurIA and GEA Scrubs. In the systems I
+        build, {bio.howIBuild}
+      </p>
+      <div class="stack">
+        <p class="t-body">
+          Building companies and software taught me to define a problem precisely, to write requirements that can be
+          tested, and to check results instead of trusting them. Those are the same habits I want to bring to
+          computational biology.
+        </p>
+        <a class="arrow-link" href="/engineering/">Engineering and entrepreneurship<Icon name="arrow-right" class="icon--move" /></a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Vision -->
+  <Section id="vision" label="Long-term direction" title="Where I want to go">
+    <div class="vision">
+      <p class="t-h3 vision__goal">{goal}</p>
+      <div class="stack">
+        <p class="t-body">{doctoral}</p>
+        <a class="arrow-link" href="/research/#direction">Research direction<Icon name="arrow-right" class="icon--move" /></a>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Beyond research -->
+  <Section id="personal" label="Beyond research" title="Endurance" tone="ice">
+    <div class="personal">
+      <p class="t-lead">{bio.personal}</p>
+      <figure class="figure personal__photo" data-reveal>
+        <Img id="PERS-03" sizes="(min-width: 900px) 520px, 100vw" widths={[480, 800, 1200]} />
+      </figure>
+    </div>
+  </Section>
+
+  <section class="section" aria-label="Next steps">
+    <div class="wrap next">
+      <a class="btn" href="/contact/">Get in touch<Icon name="arrow-right" class="icon--move" /></a>
+      <a class="btn btn--secondary" href="/research/">Research</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-head {
+    padding-block: var(--s-500) var(--s-600);
+    background: var(--sci-white);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .about-head__grid {
+    display: grid;
+    gap: var(--s-500) var(--col-gap);
+    align-items: start;
+  }
+
+  .crumbs {
+    display: flex;
+    gap: var(--s-75);
+    color: var(--muted);
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    gap: var(--s-75);
+  }
+
+  .crumbs a {
+    color: var(--muted);
+  }
+
+  .crumbs [aria-current='page'] {
+    color: var(--navy);
+  }
+
+  .about-head__kicker {
+    margin-top: var(--s-400);
+  }
+
+  .about-head__title {
+    margin-top: var(--s-100);
+    color: var(--navy);
+    max-width: 18em;
+  }
+
+  .about-head__statement {
+    margin-top: var(--s-300);
+    max-width: 52ch;
+    color: var(--navy-2);
+  }
+
+  .about-head__story {
+    margin-top: var(--s-300);
+    max-width: 64ch;
+  }
+
+  .about-head__photo {
+    width: min(100%, 340px);
+  }
+
+  .about-head__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius-xl);
+    background: var(--ice);
+    box-shadow: var(--shadow-card);
+  }
+
+  @media (min-width: 1024px) {
+    .about-head { padding-block: var(--s-600) var(--s-700); }
+    .about-head__grid { grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s-700); }
+    .about-head__photo { width: 100%; margin-top: var(--s-700); position: sticky; top: calc(var(--header-h, 64px) + var(--s-300)); }
+  }
+
+  .split {
+    display: grid;
+    gap: var(--s-500) var(--s-700);
+    align-items: start;
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--s-200);
+    justify-items: start;
+  }
+
+  .beyond {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .beyond__item {
+    display: grid;
+    align-content: start;
+    gap: var(--s-75);
+    height: 100%;
+    padding: var(--s-400) var(--s-300);
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+
+  .beyond__item:hover {
+    border-color: var(--blue);
+  }
+
+  .beyond__title {
+    color: var(--navy);
+  }
+
+  .beyond__role {
+    font-weight: 500;
+    color: var(--navy-2);
+  }
+
+  .beyond__more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-75);
+    margin-top: var(--s-100);
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  @media (min-width: 900px) {
+    .beyond { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  .vision {
+    display: grid;
+    gap: var(--s-400) var(--s-700);
+    align-items: start;
+  }
+
+  .vision__goal {
+    max-width: 24em;
+    color: var(--navy);
+  }
+
+  .personal {
+    display: grid;
+    gap: var(--s-400) var(--s-700);
+    align-items: center;
+  }
+
+  .personal__photo :global(img) {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-200);
+  }
+
+  @media (min-width: 1024px) {
+    .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+    .split--even { grid-template-columns: 1fr 1fr; }
+    .vision { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  }
+
+  @media (min-width: 900px) {
+    .personal { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  }
+</style>

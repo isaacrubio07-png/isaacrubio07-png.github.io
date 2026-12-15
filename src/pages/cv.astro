@@ -1,0 +1,667 @@
+---
+// Public CV. The same page is the source of the PDF (scripts/build-cv-pdf.mjs prints it with the print styles).
+// Content: PUBLIC_CV_DRAFT.md up to its INTERNAL marker. No phone, birth date, student ID or references.
+import { getCollection } from 'astro:content';
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { community, contact, cvPdf, diagmol, education, honors, leadership, seo, site, talks, ventures } from '@/data/site';
+import { inline } from '@/utils/inline';
+import { absoluteUrl, indexable } from '@/utils/site';
+
+const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const positions = research.filter((entry) => entry.data.kind === 'position');
+const projects = research.filter((entry) => entry.data.kind === 'project');
+const projectSub: Record<string, string> = {
+  clubes: 'Protein language models for neurotransmitter transporter classification · course project',
+  computational: 'Exploratory computational biology project · preliminary work, scientific review pending',
+};
+const engineering = (await getCollection('projects'))
+  .filter((entry) => entry.data.kind === 'case')
+  .sort((a, b) => a.data.order - b.data.order);
+const [publication] = await getCollection('publications');
+if (!publication) throw new Error('The publications collection is empty.');
+const pub = publication.data;
+
+const siteUrl = absoluteUrl('/', Astro.site).replace(/^https?:\/\//, '').replace(/\/$/, '');
+// The site address is printed only in the launch build (PUBLIC_INDEXING=true): a CV made before publication
+// must not carry an address that does not exist yet.
+const showSiteUrl = indexable;
+const updated = new Date(`${site.updated}T12:00:00Z`).toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const placeLine: Record<string, string> = {
+  mgh: 'Boston, MA, USA',
+  ucsd: 'La Jolla, CA, USA',
+};
+
+const skills = [
+  {
+    area: 'Experimental, independent',
+    items:
+      'RNA extraction; cDNA synthesis; RT-qPCR; Western blotting; cryostat sectioning; immunohistochemistry; confocal microscopy and image acquisition; neuromuscular junction classification and quantification (Fiji/ImageJ).',
+  },
+  {
+    area: 'Experimental, supervised',
+    items: 'Knockdown experiments in human iPSC-derived neurons and glia; experimental design proposals; DNA extraction and PCR-based genotyping.',
+  },
+  { area: 'Experimental, exposure', items: 'CRISPR interference; lentiviral delivery; iPSC differentiation; microfluidic culture; electron microscopy.' },
+  {
+    area: 'Computational',
+    items:
+      'Design and direction of AI-assisted analysis workflows; protein language model embeddings (ESM-2, ProtT5); supervised classification; PCA/UMAP; public RNA-seq data; Python (basic); introductory statistics and linear algebra.',
+  },
+  {
+    area: 'Product and operations',
+    items: 'Requirements definition; workflow design and automation; AI-assisted development; testing; team and operations management.',
+  },
+];
+---
+
+<Base title={seo.cv.title} description={seo.cv.description} breadcrumbs={[{ name: 'CV', href: '/cv/' }]} bodyClass="cv-page">
+  <div class="cv-band no-print">
+  <div class="wrap cv-bar">
+    <nav aria-label="Breadcrumb">
+      <ol class="crumbs t-label">
+        <li><a href="/">Home</a></li>
+        <li><span aria-hidden="true">/</span> <span aria-current="page">CV</span></li>
+      </ol>
+    </nav>
+    <div class="cv-bar__actions">
+      <a class="btn" href={cvPdf} download>Download PDF<Icon name="download-simple" /></a>
+      <p class="t-small">Updated {updated}</p>
+    </div>
+  </div>
+  </div>
+
+  <article class="wrap cv" aria-labelledby="cv-name">
+    <header class="cv__head">
+      <h1 id="cv-name" class="cv__name">{site.legalName}</h1>
+      <p class="cv__role">Medical student and biomedical researcher</p>
+      <ul class="cv__contact">
+        <li>{site.location}</li>
+        <li><a href={`mailto:${contact.universityEmail}`}>{contact.universityEmail}</a></li>
+        <li><a href={`mailto:${contact.professionalEmail}`}>{contact.professionalEmail}</a></li>
+        <li><a href={contact.linkedin} rel="noopener me">{contact.linkedinLabel}</a></li>
+        {showSiteUrl && <li><a href={absoluteUrl('/', Astro.site)}>{siteUrl}</a></li>}
+      </ul>
+      <p class="cv__summary">
+        Medical student and biomedical researcher with experimental training in ALS and neurodegeneration at UC San
+        Diego and Massachusetts General Hospital, co-author of a 2025 <em>PNAS</em> article, and working toward
+        computational biology and machine learning for biological discovery. Co-founder of Science Beyond Frontiers
+        and recipient of the 2026 Baja California State Youth Award in science and technology.
+      </p>
+    </header>
+
+    <section class="cv__section" aria-labelledby="cv-education">
+      <h2 id="cv-education" class="cv__h">Education</h2>
+      <div class="cv__entry">
+        <div class="cv__line">
+          <h3 class="cv__org">{education.institution}</h3>
+          <p class="cv__date">{education.dates}</p>
+        </div>
+        <p class="cv__sub">School of Medicine and Psychology, Tijuana, Mexico</p>
+        <p class="cv__sub"><em>{education.program}</em></p>
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-research">
+      <h2 id="cv-research" class="cv__h">Research experience</h2>
+      {
+        positions.map((entry) => (
+          <div class="cv__entry">
+            <div class="cv__line">
+              <h3 class="cv__org">{`${entry.data.institution}${placeLine[entry.id] ? `, ${placeLine[entry.id]}` : ''}`}</h3>
+              <p class="cv__date">{entry.data.dates}</p>
+            </div>
+            <p class="cv__sub">
+              <em>{entry.data.title}</em>
+              {entry.data.unit && <span> · {entry.data.unit}</span>}
+            </p>
+            <ul class="cv__bullets">
+              {entry.data.cvBullets.map((bullet) => <li set:html={inline(bullet)} />)}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-computational">
+      <h2 id="cv-computational" class="cv__h">Computational projects</h2>
+      {
+        projects.map((entry) => (
+          <div class="cv__entry">
+            <div class="cv__line">
+              <h3 class="cv__org">{entry.id === 'clubes' ? entry.data.institution : 'Computational biology'}</h3>
+              <p class="cv__date">{entry.data.dates}</p>
+            </div>
+            <p class="cv__sub"><em>{projectSub[entry.id]}</em></p>
+            <ul class="cv__bullets">
+              {entry.data.cvBullets.map((bullet) => <li set:html={inline(bullet)} />)}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-publication">
+      <h2 id="cv-publication" class="cv__h">Publication</h2>
+      <p class="cv__cite">
+        {
+          pub.authors.map((author, i) => (
+            <Fragment>
+              {author.self ? <strong>{author.short}</strong> : author.short}
+              {i < pub.authors.length - 1 ? ', ' : '. '}
+            </Fragment>
+          ))
+        }
+        {pub.title}. <em>{pub.journalAbbrev}</em>
+        {pub.year};{pub.volume}({pub.issue}):{pub.articleNumber}. doi:<a href={`https://doi.org/${pub.doi}`} rel="noopener">{pub.doi}</a>. PMID: {pub.pmid}.
+      </p>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-lead">
+      <h2 id="cv-lead" class="cv__h">Leadership and community service</h2>
+      <div class="cv__entry">
+        <div class="cv__line">
+          <h3 class="cv__org">{leadership.heading}</h3>
+          <p class="cv__date">{leadership.dates}</p>
+        </div>
+        <p class="cv__sub"><em>{leadership.role}</em></p>
+        <ul class="cv__bullets">
+          <li>Co-founded and direct a program, approved and supported by UABC in 2024, through which fifteen Mexican students have completed research stays in four laboratories at UC San Diego.</li>
+          <li>Coordinate students, connect them with researchers and host laboratories, work with university authorities and seek funding and institutional support.</li>
+        </ul>
+      </div>
+      <div class="cv__entry">
+        <div class="cv__line">
+          <h3 class="cv__org">{community.heading} ({community.spanish}), Tijuana</h3>
+          <p class="cv__date">{community.dates}</p>
+        </div>
+        <p class="cv__sub"><em>{community.role}</em></p>
+        <ul class="cv__bullets">
+          <li>Helped coordinate activities at a binational student-run free clinic of the UC San Diego School of Medicine and UABC.</li>
+          <li>Facilitated a collaboration through which DIAGMOL Clinical Laboratory provided free diagnostic testing to the clinic’s patients.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-honors">
+      <h2 id="cv-honors" class="cv__h">Honors</h2>
+      {
+        honors.map((honor) => (
+          <div class="cv__entry">
+            <div class="cv__line">
+              <h3 class="cv__org">{honor.title} ({honor.original})</h3>
+              <p class="cv__date">{honor.year}</p>
+            </div>
+            <p class="cv__sub">{honor.detail}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-talks">
+      <h2 id="cv-talks" class="cv__h">Selected presentations</h2>
+      <ul class="cv__bullets">
+        {
+          talks.map((talk) => (
+            <li>
+              <strong>{talk.title}.</strong> {talk.venue}{talk.date && `, ${talk.date}`}. {talk.kind}.{talk.note && ` ${talk.note}.`}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-tech">
+      <h2 id="cv-tech" class="cv__h">Entrepreneurship and professional experience</h2>
+      {
+        ventures.map((venture) => (
+          <div class="cv__entry">
+            <div class="cv__line">
+              <h3 class="cv__org">{venture.name}, Mexico</h3>
+              <p class="cv__date">{venture.dates}</p>
+            </div>
+            <p class="cv__sub"><em>{venture.role}</em></p>
+            <ul class="cv__bullets">
+              <li>{venture.text}</li>
+              {venture.name === 'BRIGA Studio' && (
+                <li>Redesigned the studio’s document production into an AI-assisted workflow with human approval gates and automated checks, now in use for client courses.</li>
+              )}
+            </ul>
+          </div>
+        ))
+      }
+      <div class="cv__entry">
+        <div class="cv__line">
+          <h3 class="cv__org">{diagmol.heading}, {diagmol.location}</h3>
+          <p class="cv__date">{diagmol.dates}</p>
+        </div>
+        <p class="cv__sub"><em>{diagmol.role}</em></p>
+        <ul class="cv__bullets"><li>{diagmol.text}</li></ul>
+      </div>
+      <div class="cv__entry">
+        <div class="cv__line">
+          <h3 class="cv__org">Selected technical projects</h3>
+          <p class="cv__date">2026</p>
+        </div>
+        <ul class="cv__bullets">
+          {engineering.map((entry) => <li><strong>{entry.data.shortTitle ?? entry.data.title}:</strong> {entry.data.oneLine} <em>{entry.data.status}.</em></li>)}
+        </ul>
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-skills">
+      <h2 id="cv-skills" class="cv__h">Skills</h2>
+      <dl class="cv__skills">
+        {
+          skills.map((row) => (
+            <div>
+              <dt>{row.area}</dt>
+              <dd>{row.items}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Languages</dt>
+          <dd>Spanish (native) · English (advanced)</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="cv__foot">
+      <p>Updated {updated}.{showSiteUrl && ` ${siteUrl}`}</p>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  :global(body.cv-page) {
+    background: var(--ice);
+  }
+
+  .cv-band {
+    margin-bottom: var(--s-600);
+    background: var(--sci-white);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .cv-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-300);
+    padding-block: var(--s-500) var(--s-400);
+  }
+
+  .cv-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-100) var(--s-300);
+  }
+
+  .crumbs {
+    display: flex;
+    gap: var(--s-75);
+  }
+
+  .crumbs li {
+    display: inline-flex;
+    gap: var(--s-75);
+  }
+
+  .crumbs a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--blue);
+  }
+
+  .crumbs [aria-current='page'] {
+    color: var(--navy);
+  }
+
+  /* The CV sheet: a white page on the ice background, typeset for reading and for print. */
+  .cv {
+    max-width: calc(860px + 2 * var(--gutter));
+    margin-bottom: var(--s-900);
+  }
+
+  .cv > * {
+    background: var(--white);
+  }
+
+  .cv {
+    --cv-pad: var(--s-300);
+  }
+
+  .cv__head,
+  .cv__section,
+  .cv__foot {
+    padding-inline: var(--cv-pad);
+    border-inline: var(--hairline) solid var(--rule);
+  }
+
+  .cv__head {
+    padding-top: var(--s-600);
+    padding-bottom: var(--s-400);
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .cv__foot {
+    padding-block: var(--s-300) var(--s-500);
+    border-bottom: var(--hairline) solid var(--rule);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    color: var(--muted);
+  }
+
+  @media (min-width: 768px) {
+    .cv { --cv-pad: var(--s-700); }
+  }
+
+  .cv__name {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+
+  .cv__role {
+    margin-top: var(--s-75);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+
+  .cv__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-50) var(--s-200);
+    margin-top: var(--s-300);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+  }
+
+  .cv__contact a,
+  .cv__cite a {
+    color: inherit;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.2em;
+  }
+
+  .cv__summary {
+    margin-top: var(--s-300);
+    padding-top: var(--s-300);
+    border-top: var(--hairline) solid var(--ink);
+    font-size: var(--text-base);
+    line-height: var(--lh-base);
+    color: var(--ink);
+  }
+
+  .cv__section {
+    padding-block: var(--s-300);
+  }
+
+  .cv__h {
+    margin-bottom: var(--s-200);
+    padding-bottom: var(--s-75);
+    border-bottom: var(--hairline) solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+
+  .cv__entry + .cv__entry {
+    margin-top: var(--s-300);
+  }
+
+  /* Narrow screens: the date goes under the organisation so long names never break mid-word. */
+  .cv__line {
+    display: grid;
+    align-items: baseline;
+    gap: var(--s-25) var(--s-300);
+  }
+
+  @media (min-width: 560px) {
+    .cv__line { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+
+  @media print {
+    .cv__line { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+
+  .cv__org {
+    font-size: var(--text-base);
+    line-height: var(--lh-base);
+    font-weight: 600;
+  }
+
+  .cv__date {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .cv__sub {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+  }
+
+  .cv__bullets {
+    margin-top: var(--s-75);
+  }
+
+  /* The marker is a background square, not a positioned pseudo-element: positioned list items are painted (and
+     written to the PDF text stream) after the rest of the page, which breaks the reading order of ATS parsers. */
+  .cv__bullets li {
+    padding-left: var(--s-200);
+    background: linear-gradient(var(--accent), var(--accent)) no-repeat 2px 0.6em / 4px 4px;
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .cv__bullets li + li {
+    margin-top: var(--s-50);
+  }
+
+  .cv__bullets strong,
+  .cv__cite strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cv__cite {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+  }
+
+  .cv__skills div {
+    display: grid;
+    gap: var(--s-25) var(--s-300);
+    padding-block: var(--s-75);
+  }
+
+  .cv__skills div + div {
+    border-top: var(--hairline) solid var(--rule);
+  }
+
+  .cv__skills dt {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    font-weight: 600;
+  }
+
+  .cv__skills dd {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 640px) {
+    .cv__skills div { grid-template-columns: 11rem minmax(0, 1fr); }
+  }
+
+  /* Print: the sheet alone, at document scale. */
+  @media print {
+    @page {
+      size: Letter;
+      margin: 14mm 16mm 14mm;
+    }
+
+    :global(body.cv-page) {
+      background: #fff;
+    }
+
+    /* Plain glyph shaping in print keeps the PDF text layer clean for applicant-tracking systems. */
+    :global(body.cv-page),
+    .cv,
+    .cv :global(*) {
+      font-feature-settings: "calt" 0, "liga" 0, "kern" 0 !important;
+      font-variant-ligatures: none !important;
+      font-kerning: none !important;
+      letter-spacing: 0 !important;
+      /* Inter's variable outlines fragment the PDF text layer; print body text in a core system face instead. */
+      font-family: Arial, Helvetica, sans-serif !important;
+    }
+
+    .cv__name,
+    .cv :global(h2) {
+      font-family: var(--font-display) !important;
+    }
+
+    :global(body.cv-page .site-header),
+    :global(body.cv-page .site-footer),
+    :global(body.cv-page .skip-link) {
+      display: none !important;
+    }
+
+    .cv {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      --cv-pad: 0;
+    }
+
+    .cv__head,
+    .cv__section,
+    .cv__foot {
+      border: 0;
+    }
+
+    .cv__head {
+      padding-top: 0;
+      padding-bottom: 10pt;
+    }
+
+    .cv__name {
+      font-size: 24pt;
+      line-height: 1.1;
+    }
+
+    .cv__summary {
+      font-size: 10pt;
+      line-height: 1.45;
+      padding-top: 8pt;
+      margin-top: 8pt;
+    }
+
+    .cv__contact,
+    .cv__sub,
+    .cv__bullets li,
+    .cv__cite,
+    .cv__skills dt,
+    .cv__skills dd,
+    .cv__date {
+      font-size: 9pt;
+      line-height: 1.4;
+    }
+
+    .cv__org {
+      font-size: 10pt;
+      line-height: 1.35;
+    }
+
+    /* Labels in the sans and without tracking in print: monospaced, letter-spaced runs break text extraction
+       (copy and paste, applicant tracking systems). */
+    .cv__h,
+    .cv__role,
+    .cv__date {
+      font-family: var(--font-sans);
+      letter-spacing: 0;
+    }
+
+    .cv__h,
+    .cv__role {
+      font-size: 9.5pt;
+      font-weight: 600;
+      text-transform: none;
+    }
+
+    .cv__bullets li::before {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .cv__section {
+      padding-block: 7pt;
+    }
+
+    .cv__h {
+      margin-bottom: 6pt;
+      padding-bottom: 3pt;
+    }
+
+    .cv__entry + .cv__entry {
+      margin-top: 8pt;
+    }
+
+    .cv__entry,
+    .cv__skills div {
+      break-inside: avoid;
+    }
+
+    .cv__h {
+      break-after: avoid;
+    }
+
+    .cv__skills div {
+      grid-template-columns: 34mm 1fr;
+      padding-block: 3pt;
+    }
+
+    .cv__contact a,
+    .cv__cite a {
+      text-decoration: none;
+    }
+
+    .cv__foot {
+      padding-top: 10pt;
+      font-size: 7.5pt;
+    }
+  }
+</style>

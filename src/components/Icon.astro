@@ -1,0 +1,32 @@
+---
+// Inline SVG icon (Phosphor, regular weight; MIT licence in src/assets/icons/PHOSPHOR_LICENSE.txt).
+// Decorative by default: the adjacent text carries the meaning.
+interface Props {
+  name:
+    | 'arrow-right'
+    | 'arrow-up-right'
+    | 'arrow-left'
+    | 'download-simple'
+    | 'envelope-simple'
+    | 'linkedin-logo'
+    | 'copy'
+    | 'check'
+    | 'map-pin';
+  class?: string;
+}
+
+const sources = import.meta.glob<string>('../assets/icons/*.svg', { query: '?raw', import: 'default', eager: true });
+const { name, class: className } = Astro.props;
+const raw = sources[`../assets/icons/${name}.svg`];
+if (!raw) throw new Error(`Unknown icon: ${name}`);
+const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+---
+
+<svg
+  class:list={['icon', className]}
+  viewBox="0 0 256 256"
+  fill="currentColor"
+  aria-hidden="true"
+  focusable="false"
+  set:html={inner}
+/>

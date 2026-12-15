@@ -1,0 +1,93 @@
+---
+// Fact sheet: ruled rows of term and value.
+interface Fact {
+  term: string;
+  value: string;
+  note?: string;
+  href?: string;
+  external?: boolean;
+}
+interface Props {
+  facts: Fact[];
+  class?: string;
+}
+import Icon from './Icon.astro';
+import { inline } from '@/utils/inline';
+const { facts, class: className } = Astro.props;
+---
+
+<dl class:list={['facts-list', className]}>
+  {
+    facts.map((fact) => (
+      <div class="facts-list__row">
+        <dt class="t-label">{fact.term}</dt>
+        <dd>
+          {fact.href ? (
+            <a class="link facts-list__link" href={fact.href} rel={fact.external ? 'noopener' : undefined}>
+              {fact.value}
+              {fact.external && <Icon name="arrow-up-right" />}
+              {fact.external && <span class="visually-hidden"> (external site)</span>}
+            </a>
+          ) : (
+            <span set:html={inline(fact.value)} />
+          )}
+          {fact.note && <span class="t-small facts-list__note">{fact.note}</span>}
+        </dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .facts-list {
+    border-top: 2px solid var(--ink);
+  }
+
+  :global(.on-dark) .facts-list {
+    border-top-color: var(--molecular);
+  }
+
+  :global(.on-dark) .facts-list__row {
+    border-bottom-color: var(--on-dark-rule);
+  }
+
+  :global(.on-dark) .facts-list dd {
+    color: var(--white);
+  }
+
+  .facts-list__row {
+    display: grid;
+    gap: var(--s-50) var(--col-gap);
+    padding-block: var(--s-200);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .facts-list dt {
+    padding-top: var(--s-50);
+  }
+
+  .facts-list dd {
+    color: var(--ink);
+  }
+
+  .facts-list__note {
+    display: block;
+    margin-top: var(--s-50);
+  }
+
+  .facts-list__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-50);
+  }
+
+  .facts-list__link :global(.icon) {
+    color: var(--accent);
+  }
+
+  @media (min-width: 640px) {
+    .facts-list__row {
+      grid-template-columns: 11rem minmax(0, 1fr);
+    }
+  }
+</style>

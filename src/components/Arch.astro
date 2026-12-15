@@ -1,0 +1,112 @@
+---
+// System architecture diagram (V3), drawn from the real system's documentation. Each layer is a labelled box
+// with its main parts; arrows show the direction of requests. Real text, no image.
+interface Layer {
+  name: string;
+  role?: string;
+  parts: string[];
+}
+interface Props {
+  layers: Layer[];
+  label: string;
+  note?: string;
+}
+const { layers, label, note } = Astro.props;
+---
+
+<figure class="arch">
+  <ol class="arch__layers" aria-label={label}>
+    {
+      layers.map((layer) => (
+        <li class="arch__layer">
+          <div class="arch__head">
+            <span class="arch__name">{layer.name}</span>
+            {layer.role && <span class="arch__role">{layer.role}</span>}
+          </div>
+          <ul class="arch__parts">
+            {layer.parts.map((part) => <li>{part}</li>)}
+          </ul>
+        </li>
+      ))
+    }
+  </ol>
+  {note && <figcaption class="t-caption arch__note">{note}</figcaption>}
+</figure>
+
+<style>
+  .arch__layers {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .arch__layer {
+    position: relative;
+    display: grid;
+    gap: var(--s-100);
+    padding: var(--s-200);
+    background: var(--white);
+    border: var(--hairline) solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: var(--radius-lg);
+  }
+
+  .arch__layer:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: calc(-1 * var(--s-300));
+    width: 2px;
+    height: var(--s-300);
+    background: var(--border-strong);
+  }
+
+  .arch__layer:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: calc(50% - 4px);
+    bottom: calc(-1 * var(--s-300) + 2px);
+    border: 5px solid transparent;
+    border-top: 6px solid var(--border-strong);
+    border-bottom: 0;
+    transform: translateY(100%);
+  }
+
+  .arch__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-50) var(--s-100);
+  }
+
+  .arch__name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .arch__role {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .arch__parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-75);
+  }
+
+  .arch__parts li {
+    padding: var(--s-25) var(--s-100);
+    background: var(--ice);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--ink-soft);
+  }
+
+  .arch__note {
+    margin-top: var(--s-200);
+  }
+</style>

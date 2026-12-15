@@ -1,0 +1,701 @@
+@import './fonts.css';
+@import './tokens.css';
+
+/* Base ------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + var(--s-300));
+  background: var(--white);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv11', 'ss03';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre, table {
+  margin: 0;
+}
+
+ul, ol {
+  padding: 0;
+  list-style: none;
+}
+
+img, picture, video, svg {
+  display: block;
+  max-width: 100%;
+}
+
+img, video {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+::selection {
+  background: var(--blue);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: var(--radius);
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--molecular);
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
+/* Italic is reserved for scientific and bibliographic convention: journal titles and gene symbols. */
+em, cite, i {
+  font-style: italic;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Text styles -------------------------------------------------------------- */
+
+.t-name,
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3,
+.t-quote {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-kerning: normal;
+}
+
+/* The name: the loudest element on the site. */
+.t-name {
+  font-size: var(--fs-name);
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+/* Hero headline. */
+.t-display {
+  font-size: var(--fs-hero);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.t-h1 {
+  font-size: var(--fs-h1);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.t-h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.t-h3 {
+  font-size: var(--fs-h3);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.t-quote {
+  font-size: var(--fs-h2);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.t-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.t-lead {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.t-body {
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  color: var(--ink-soft);
+}
+
+.t-small {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  color: var(--muted);
+}
+
+.t-caption {
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  color: var(--muted);
+}
+
+/* Mono label: section numbers, dates, status, technical metadata. */
+.t-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Eyebrow: a small sans heading above a block (V3: replaces most mono labels). */
+.t-eyebrow {
+  font-size: var(--text-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.t-data {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Long-form prose (biography, scientific context, project overviews). */
+.prose {
+  max-width: var(--measure);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.prose > * + * {
+  margin-top: var(--s-300);
+}
+
+.prose a,
+.link {
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--blue);
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+
+.prose a:hover,
+.link:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Layout ------------------------------------------------------------------- */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+
+.grid > * {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section--tight {
+  padding-block: var(--s-600);
+}
+
+.section--ruled {
+  border-top: var(--hairline) solid var(--rule);
+}
+
+.section--ice {
+  background: var(--ice);
+  border-top: 0;
+}
+
+/* Sections are framed by colour, so a rule is only drawn between two sections of the same tone. */
+.section--ice + .section--ruled,
+.on-dark + .section--ruled {
+  border-top: 0;
+}
+
+/* Section head: numbered mono label, strong heading, optional aside to the right. */
+.rail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--s-400);
+  column-gap: var(--col-gap);
+}
+
+.rail__label {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-100);
+}
+
+.rail__num {
+  color: var(--blue);
+}
+
+.on-dark .rail__num {
+  color: var(--molecular);
+}
+
+@media (min-width: 1024px) {
+  .rail { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .rail__aside { grid-column: 1 / span 4; }
+  .rail__main { grid-column: 5 / -1; }
+  .rail__aside--sticky > * { position: sticky; top: calc(var(--header-h) + var(--s-400)); }
+}
+
+.stack > * + * { margin-top: var(--s-300); }
+.stack-sm > * + * { margin-top: var(--s-100); }
+.stack-lg > * + * { margin-top: var(--s-600); }
+
+.rule {
+  border: 0;
+  border-top: var(--hairline) solid var(--rule);
+  margin: 0;
+}
+
+.rule--ink {
+  border-top-color: var(--ink);
+}
+
+/* Navy bands ------------------------------------------------------------------ */
+
+.on-dark {
+  position: relative;
+  background-color: var(--navy);
+  color: var(--on-dark);
+}
+
+/* A faint measurement grid on navy (kept for small featured blocks). */
+.on-dark--grid {
+  background-image:
+    linear-gradient(rgb(118 183 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(118 183 255 / 0.06) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+}
+
+.on-dark .t-name,
+.on-dark .t-display,
+.on-dark .t-h1,
+.on-dark .t-h2,
+.on-dark .t-h3,
+.on-dark .t-title,
+.on-dark .t-quote {
+  color: var(--on-dark);
+}
+
+.on-dark .t-label,
+.on-dark .t-small,
+.on-dark .t-caption,
+.on-dark .t-data {
+  color: var(--on-dark-muted);
+}
+
+.on-dark .t-body,
+.on-dark .t-lead,
+.on-dark .prose {
+  color: var(--on-dark-soft);
+}
+
+.on-dark .prose a,
+.on-dark .link {
+  color: var(--on-dark);
+  text-decoration-color: var(--molecular);
+}
+
+.on-dark .rule {
+  border-top-color: var(--on-dark-rule);
+}
+
+/* Buttons -------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-75);
+  min-height: 48px;
+  padding: var(--s-100) var(--s-300);
+  border: var(--hairline) solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--navy);
+  color: var(--white);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.btn:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: 0 8px 24px -14px rgb(36 89 222 / 0.7);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--secondary {
+  background: var(--white);
+  border-color: var(--border-strong);
+  color: var(--navy);
+}
+
+.btn--secondary:hover {
+  background: var(--pale);
+  border-color: var(--blue);
+  color: var(--navy);
+  box-shadow: none;
+}
+
+.btn--sm {
+  min-height: 40px;
+  padding: var(--s-75) var(--s-200);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+}
+
+.on-dark .btn--secondary {
+  border-color: rgb(255 255 255 / 0.4);
+  color: var(--white);
+}
+
+.on-dark .btn--secondary:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--navy);
+}
+
+.btn .icon,
+.arrow-link .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.btn:hover .icon--move,
+.arrow-link:hover .icon--move {
+  transform: translateX(4px);
+}
+
+.btn:hover .icon--out,
+.arrow-link:hover .icon--out {
+  transform: translate(2px, -2px);
+}
+
+/* Text link with arrow -------------------------------------------------------- */
+
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-75);
+  min-height: 44px;
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--border);
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+
+.arrow-link:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+
+.arrow-link .icon {
+  color: var(--blue);
+}
+
+.on-dark .arrow-link {
+  color: var(--on-dark);
+  text-decoration-color: var(--on-dark-rule);
+}
+
+.on-dark .arrow-link:hover,
+.on-dark .arrow-link .icon {
+  color: var(--molecular);
+}
+
+.icon {
+  width: 1.125em;
+  height: 1.125em;
+  flex: none;
+}
+
+/* Status label ------------------------------------------------------------------ */
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-75);
+  padding: var(--s-50) var(--s-100);
+  border: var(--hairline) solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.status--open::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+.on-dark .status {
+  background: rgb(255 255 255 / 0.04);
+  border-color: var(--on-dark-rule);
+  color: var(--on-dark-soft);
+}
+
+.on-dark .status::before {
+  background: var(--molecular);
+}
+
+.on-dark .status--open::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--on-dark-muted);
+}
+
+/* Tag: a scientific area or technology, set in mono. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--s-50) var(--s-100);
+  border-radius: var(--radius);
+  background: var(--pale);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  font-weight: 500;
+  color: var(--navy-2);
+}
+
+.on-dark .tag {
+  background: rgb(118 183 255 / 0.1);
+  color: var(--molecular);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-75);
+}
+
+/* Panel: a white surface with a hairline border (V3). */
+.panel {
+  background: var(--white);
+  border: var(--hairline) solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* Featured block: the only navy surface inside the page body (small, one per page at most). */
+.feature-block {
+  border-radius: var(--radius-lg);
+}
+
+/* Figures ---------------------------------------------------------------------- */
+
+.figure img,
+.figure video {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--ice);
+}
+
+.figure--frame img,
+.figure--frame video {
+  border: var(--hairline) solid var(--border);
+}
+
+.figure figcaption {
+  margin-top: var(--s-100);
+}
+
+/* Utilities --------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s-200);
+  top: var(--s-200);
+  z-index: 100;
+  padding: var(--s-100) var(--s-200);
+  background: var(--blue);
+  color: var(--white);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur) var(--ease);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.nowrap { white-space: nowrap; }
+
+@media (min-width: 1024px) {
+  .name-part { white-space: nowrap; }
+}
+.muted { color: var(--muted); }
+
+/* Entrance: the hero settles into place once on load. Movement is removed for reduced motion. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.enter {
+  animation: rise var(--dur-reveal) var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Scroll reveal: applied by a small observer only when motion is welcome (see Base.astro). */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity var(--dur-reveal) var(--ease), transform var(--dur-reveal) var(--ease);
+}
+
+.js-reveal [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .enter { animation-name: fade; }
+
+  @view-transition { navigation: none; }
+}
+
+@media print {
+  :root { --paper: #fff; }
+  html, body { background: #fff; }
+  .no-print { display: none !important; }
+}

@@ -1,0 +1,134 @@
+---
+// Methodology or workflow diagram (V3). An ordered list drawn as connected steps: horizontal on wide screens,
+// vertical on narrow ones. Everything is real text, so the diagram reads the same for screen readers.
+// `note` states what kind of diagram it is (for example, a general workflow rather than a result).
+interface Step {
+  title: string;
+  text?: string;
+  /** Marks a step whose output is not public. */
+  muted?: boolean;
+}
+interface Props {
+  steps: Step[];
+  label: string;
+  note?: string;
+  /** Always stacked, for narrow columns. */
+  vertical?: boolean;
+  class?: string;
+}
+const { steps, label, note, vertical = false, class: className } = Astro.props;
+---
+
+<figure class:list={['flow', { 'flow--vertical': vertical }, className]} style={`--n:${steps.length}`}>
+  <ol class="flow__list" aria-label={label}>
+    {
+      steps.map((step, i) => (
+        <li class:list={['flow__step', { 'flow__step--muted': step.muted }]}>
+          <span class="flow__index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="flow__title">{step.title}</span>
+          {step.text && <span class="flow__text">{step.text}</span>}
+        </li>
+      ))
+    }
+  </ol>
+  {note && <figcaption class="t-caption flow__note">{note}</figcaption>}
+</figure>
+
+<style>
+  .flow__list {
+    display: grid;
+    gap: var(--s-200);
+    counter-reset: step;
+  }
+
+  .flow__step {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--s-50);
+    padding: var(--s-200);
+    background: var(--white);
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  /* Connector to the next step: a short line with an arrowhead, below on narrow screens. */
+  .flow__step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: var(--s-400);
+    bottom: calc(-1 * var(--s-200) - 1px);
+    width: 2px;
+    height: var(--s-200);
+    background: var(--blue);
+  }
+
+  .flow__step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--s-400) - 4px);
+    bottom: calc(-1 * var(--s-200) - 2px);
+    border: 5px solid transparent;
+    border-top: 6px solid var(--blue);
+    border-bottom: 0;
+    transform: translateY(4px);
+  }
+
+  .flow__index {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--lh-label);
+    color: var(--blue);
+  }
+
+  .flow__title {
+    font-family: var(--font-display);
+    font-size: var(--text-base);
+    line-height: 1.35;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .flow__text {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .flow__step--muted {
+    background: var(--sci-white);
+    border-style: dashed;
+  }
+
+  .flow__note {
+    margin-top: var(--s-200);
+  }
+
+  @media (min-width: 900px) {
+    .flow:not(.flow--vertical) .flow__list {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: var(--s-300);
+    }
+
+    .flow:not(.flow--vertical) .flow__step:not(:last-child)::after {
+      left: auto;
+      right: calc(-1 * var(--s-300) - 1px);
+      bottom: auto;
+      top: var(--s-400);
+      width: var(--s-300);
+      height: 2px;
+    }
+
+    .flow:not(.flow--vertical) .flow__step:not(:last-child)::before {
+      left: auto;
+      right: calc(-1 * var(--s-300) - 2px);
+      bottom: auto;
+      top: calc(var(--s-400) - 4px);
+      border: 5px solid transparent;
+      border-left: 6px solid var(--blue);
+      border-right: 0;
+      transform: none;
+    }
+  }
+</style>

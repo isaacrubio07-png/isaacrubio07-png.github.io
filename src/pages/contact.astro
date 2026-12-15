@@ -1,0 +1,159 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import Icon from '@/components/Icon.astro';
+import { contact, cvPdf, seo, site } from '@/data/site';
+
+const channels = [
+  { term: 'University', value: contact.universityEmail, href: `mailto:${contact.universityEmail}` },
+  { term: 'Professional', value: contact.professionalEmail, href: `mailto:${contact.professionalEmail}` },
+  { term: 'LinkedIn', value: contact.linkedinLabel, href: contact.linkedin, external: true },
+  { term: 'Publication record', value: 'PubMed', href: contact.pubmed, external: true },
+  { term: 'Based in', value: site.location },
+];
+---
+
+<Base title={seo.contact.title} description={seo.contact.description} breadcrumbs={[{ name: 'Contact', href: '/contact/' }]}>
+  <PageHeader crumbs={[{ name: 'Contact' }]} kicker="Contact" title={contact.intro}>
+    <div class="actions enter" style="--i:2">
+      <a class="btn" href={`mailto:${contact.universityEmail}`}><Icon name="envelope-simple" />Email me</a>
+      <a class="btn btn--secondary" href={cvPdf} download>Download CV<Icon name="download-simple" /></a>
+    </div>
+  </PageHeader>
+
+  <Section id="channels" label="Channels" title="Where to reach me" ruled={false}>
+    <dl class="channels">
+      {
+        channels.map((channel) => (
+          <div class="channels__row">
+            <dt class="t-label">{channel.term}</dt>
+            <dd>
+              {channel.href ? (
+                <a class="channels__link" href={channel.href} rel={channel.external ? 'noopener me' : undefined}>
+                  <span>{channel.value}</span>
+                  <Icon name={channel.external ? 'arrow-up-right' : 'arrow-right'} class={channel.external ? 'icon--out' : 'icon--move'} />
+                  {channel.external && <span class="visually-hidden"> (external site)</span>}
+                </a>
+              ) : (
+                <span class="channels__plain">{channel.value}</span>
+              )}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+    <p class="t-small note">Email is the best way to reach me.</p>
+  </Section>
+
+  <Section id="reasons" label="Reasons to write" title="What I am glad to discuss" tone="ice">
+    <ol class="reasons">
+      {
+        contact.reasons.map((reason, i) => (
+          <li class="reasons__item">
+            <span class="t-label reasons__num">{String(i + 1).padStart(2, '0')}</span>
+            <div>
+              <h3 class="t-title">{reason.title}</h3>
+              <p class="t-body">
+                {'href' in reason ? (
+                  <Fragment>
+                    My CV is available on the <a class="link" href={reason.href}>CV page</a>.
+                  </Fragment>
+                ) : (
+                  reason.text
+                )}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+</Base>
+
+<style>
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-100) var(--s-200);
+    margin-top: var(--s-500);
+  }
+
+  .channels {
+    border-top: 2px solid var(--ink);
+  }
+
+  .channels__row {
+    display: grid;
+    gap: var(--s-50) var(--col-gap);
+    padding-block: var(--s-200);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .channels__link,
+  .channels__plain {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-100);
+    font-size: var(--text-xl);
+    line-height: var(--lh-xl);
+    font-weight: 500;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .channels__link {
+    text-decoration: none;
+    transition: color var(--dur) var(--ease);
+  }
+
+  .channels__link :global(.icon) {
+    color: var(--accent);
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .channels__link:hover {
+    color: var(--accent-deep);
+  }
+
+  .channels__link:hover :global(.icon--move) {
+    transform: translateX(4px);
+  }
+
+  .channels__link:hover :global(.icon--out) {
+    transform: translate(2px, -2px);
+  }
+
+  @media (min-width: 640px) {
+    .channels__row {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  .note {
+    margin-top: var(--s-300);
+  }
+
+  .reasons {
+    border-top: 2px solid var(--ink);
+  }
+
+  .reasons__item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--col-gap);
+    padding-block: var(--s-300);
+    border-bottom: var(--hairline) solid var(--rule);
+  }
+
+  .reasons__num {
+    color: var(--accent-deep);
+    padding-top: var(--s-50);
+  }
+
+  .reasons__item p {
+    margin-top: var(--s-50);
+    max-width: 58ch;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { seo } from '@/data/site';
+---
+
+<Base title={seo.notFound.title} description={seo.notFound.description} noindex>
+  <section class="nf">
+    <div class="wrap nf__grid">
+      <div>
+        <p class="t-label nf__code">Error 404</p>
+        <h1 class="t-h1 nf__title">Page not found</h1>
+        <p class="t-lead nf__text">
+          The page you were looking for is not on this site. It may have moved, or the address may contain a typo.
+        </p>
+        <ul class="nf__links">
+          <li><a class="btn" href="/">Home<Icon name="arrow-right" class="icon--move" /></a></li>
+          <li><a class="btn btn--secondary" href="/research/">Research</a></li>
+          <li><a class="arrow-link" href="/contact/">Contact<Icon name="arrow-right" class="icon--move" /></a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    background: var(--sci-white);
+    padding-block: var(--s-800);
+    display: flex;
+    align-items: center;
+  }
+
+  .nf__grid {
+    display: grid;
+    gap: var(--s-600) var(--s-700);
+    align-items: center;
+  }
+
+  .nf__code {
+    color: var(--blue);
+  }
+
+  .nf__title {
+    margin-top: var(--s-200);
+  }
+
+  .nf__text {
+    margin-top: var(--s-300);
+    max-width: 52ch;
+  }
+
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-200);
+    margin-top: var(--s-500);
+  }
+
+  @media (min-width: 1024px) {
+    .nf__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    }
+</style>

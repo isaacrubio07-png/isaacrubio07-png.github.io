@@ -1,0 +1,36 @@
+---
+// Link to the owner's LinkedIn profile with LinkedIn's official [in] logo (brand.linkedin.com/downloads,
+// "LI-In-Bug.png", resized only). LinkedIn's brand rules allow the [in] logo as a hyperlink to one's own profile,
+// in its original blue, unmodified and not combined with other words or symbols: the visible logo stands alone
+// and the accessible name is given as hidden text. Register: INSTITUTIONAL_ASSETS_REGISTER.md.
+import bug from '@/assets/brands/linkedin-in-bug.png';
+import { contact } from '@/data/site';
+
+interface Props {
+  class?: string;
+  /** Logo height in CSS pixels. */
+  size?: number;
+}
+const { class: className, size = 22 } = Astro.props;
+const width = Math.round((bug.width / bug.height) * size);
+---
+
+<a class:list={['li-link', className]} href={contact.linkedin} rel="noopener me">
+  <img src={bug.src} width={width} height={size} alt="" loading="lazy" decoding="async" />
+  <span class="visually-hidden">LinkedIn profile (external site)</span>
+</a>
+
+<style>
+  .li-link {
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius);
+    transition: transform var(--dur-fast) var(--ease);
+  }
+
+  .li-link:hover {
+    transform: translateY(-1px);
+  }
+</style>

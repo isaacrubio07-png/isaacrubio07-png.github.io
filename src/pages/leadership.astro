@@ -1,0 +1,267 @@
+---
+// Leadership & Impact (V3.1): Science Beyond Frontiers, community health at Health Frontiers in Tijuana with the
+// DIAGMOL collaboration, and honors. Figures reported by the founders (owner); no patient information,
+// no students' names, no photos of third parties.
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Section from '@/components/Section.astro';
+import Figure from '@/components/Figure.astro';
+import Icon from '@/components/Icon.astro';
+import { community, diagmol, honors, leadership, seo, talks } from '@/data/site';
+
+const publicTalks = talks.filter((talk) => talk.kind === 'Public talk' || talk.kind === 'Academic talks');
+---
+
+<Base title={seo.leadership.title} description={seo.leadership.description} breadcrumbs={[{ name: 'Leadership & Impact', href: '/leadership/' }]}>
+  <PageHeader
+    crumbs={[{ name: 'Leadership & Impact' }]}
+    kicker="Scientific leadership · Community health · Honors"
+    title="Leadership & Impact"
+    intro="Opening research opportunities to other students from Mexico, and helping bring diagnostic testing to patients of a free clinic in Tijuana."
+  />
+
+  <!-- Science Beyond Frontiers -->
+  <Section id="sbf" label={`${leadership.role} · ${leadership.dates}`} title={leadership.heading} ruled={false}>
+    <p slot="aside" class="t-lead">{leadership.oneLine}</p>
+    <ul class="stats" aria-label="Science Beyond Frontiers in figures">
+      {
+        leadership.stats.map((stat) => (
+          <li class="stat">
+            <span class="stat__value">{stat.value}</span>
+            <span class="stat__label">{stat.label}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="sbf">
+      <div class="stack">
+        <div class="prose">{leadership.description.map((paragraph) => <p>{paragraph}</p>)}</div>
+        <div>
+          <h3 class="t-title">Host laboratories at UC San Diego</h3>
+          <p class="t-body labs">{leadership.labs.join(' · ')}</p>
+        </div>
+        <div>
+          <h3 class="t-title">What I do</h3>
+          <ul class="ticks">{leadership.responsibilities.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <p class="t-caption">{leadership.source}</p>
+      </div>
+      <div class="figs" data-reveal>
+        <Figure id="LEAD-02" sizes="(min-width: 1024px) 480px, 100vw" widths={[480, 800, 1200]} />
+        <Figure id="LEAD-08" sizes="(min-width: 1024px) 480px, 100vw" widths={[480, 800]} />
+      </div>
+    </div>
+  </Section>
+
+  <!-- Community health -->
+  <Section id="community" label="Community health" title={community.heading} tone="ice">
+    <p slot="aside" class="t-body">{community.spanish} · {community.role} · {community.dates}</p>
+    <div class="community">
+      <p class="t-lead community__context">{community.context}</p>
+      <div class="prose">{community.mine.map((paragraph) => <p>{paragraph}</p>)}</div>
+      <div class="panel diag">
+        <p class="t-label">{diagmol.dates} · {diagmol.location}</p>
+        <h3 class="t-title">{diagmol.heading}</h3>
+        <p class="diag__role">{diagmol.role}</p>
+        <p class="t-small">{diagmol.text}</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Honors -->
+  <Section id="honors" label="Honors" title="Honors and awards">
+    <ul class="honors">
+      {
+        honors.map((honor) => (
+          <li class="honor">
+            <span class="honor__year">{honor.year}</span>
+            <div>
+              <h3 class="t-h3 honor__title">{honor.title}</h3>
+              <p class="t-small honor__original" lang="es">{honor.original}</p>
+              <p class="t-body">{honor.detail}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <!-- Outreach -->
+  <Section id="outreach" label="Outreach" title="Speaking to students" tone="ice">
+    <p slot="aside" class="t-body">
+      Talks about research training and the path from a public medical school in Mexico to laboratories abroad.
+    </p>
+    <ul class="outreach">
+      {
+        publicTalks.map((talk) => (
+          <li>
+            <p class="t-label">{talk.date}</p>
+            <h3 class="t-title">{talk.title}</h3>
+            <p class="t-small">{talk.venue}{talk.note && ` · ${talk.note}`}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="arrow-link outreach__all" href="/publications/#talks">All selected presentations<Icon name="arrow-right" class="icon--move" /></a>
+  </Section>
+</Base>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: var(--hairline) solid var(--border-strong);
+  }
+
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: var(--s-50);
+    padding: var(--s-300) var(--s-200) var(--s-300) 0;
+  }
+
+  .stat + .stat {
+    padding-left: var(--s-200);
+    border-left: var(--hairline) solid var(--border);
+  }
+
+  .stat__value {
+    font-family: var(--font-display);
+    font-size: var(--fs-h1);
+    line-height: 1.1;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .stat__label {
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--muted);
+  }
+
+  .sbf {
+    display: grid;
+    gap: var(--s-500) var(--s-700);
+    align-items: start;
+    margin-top: var(--s-500);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .stack .t-title + * {
+    margin-top: var(--s-75);
+  }
+
+  .labs {
+    color: var(--ink-soft);
+  }
+
+  .ticks {
+    display: grid;
+    gap: var(--s-75);
+  }
+
+  .ticks li {
+    position: relative;
+    padding-left: var(--s-300);
+    color: var(--ink-soft);
+  }
+
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  .figs {
+    display: grid;
+    gap: var(--s-200);
+  }
+
+  .figs :global(img) {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .community {
+    display: grid;
+    gap: var(--s-300);
+    max-width: 72ch;
+  }
+
+  .community__context {
+    color: var(--ink);
+  }
+
+  .diag {
+    display: grid;
+    gap: var(--s-50);
+    padding: var(--s-300);
+  }
+
+  .diag__role {
+    font-weight: 500;
+    color: var(--navy-2);
+  }
+
+  .honors {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .honor {
+    display: grid;
+    gap: var(--s-100) var(--s-400);
+    padding-top: var(--s-300);
+    border-top: var(--hairline) solid var(--border-strong);
+  }
+
+  .honor__year {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--lh-sm);
+    color: var(--blue);
+  }
+
+  .honor__title {
+    color: var(--navy);
+  }
+
+  .honor__original {
+    margin-block: var(--s-50) var(--s-100);
+    color: var(--muted);
+  }
+
+  .outreach {
+    display: grid;
+    gap: var(--s-300);
+  }
+
+  .outreach li {
+    display: grid;
+    gap: var(--s-50);
+    padding-top: var(--s-200);
+    border-top: var(--hairline) solid var(--border-strong);
+  }
+
+  .outreach__all {
+    margin-top: var(--s-300);
+  }
+
+  @media (min-width: 768px) {
+    .honor { grid-template-columns: 6rem minmax(0, 1fr); }
+    .outreach { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1024px) {
+    .sbf { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  }
+</style>

@@ -1,0 +1,29 @@
+# Dependencias y resultados de compilación
+node_modules/
+dist/
+.astro/
+
+# Entorno y secretos (no hay ninguno; por si se añaden)
+.env
+.env.*
+!.env.example
+
+# Sistema y editores
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# Nunca versionar material privado ni de trabajo
+*.heic
+*.HEIC
+*.dng
+*.DNG
+*.psd
+*.blend
+*.key
+*.pem
+/private/
+/tmp/
+/qa-screenshots/
+scripts/.cache/
