@@ -223,3 +223,22 @@ test('public assets stay within budget and the build has no source maps', () => 
   walk(dist);
   assert.ok(total < 50 * 1024 * 1024, `dist is ${(total / 1048576).toFixed(1)} MB`);
 });
+
+test('mobile menu: the header is not a containing block for the fixed panel (V3.2.1)', () => {
+  // A filter, backdrop-filter, transform, perspective or contain on the header makes it the containing block of
+  // position: fixed descendants; on iPhone the menu panel then shrank to the header's height.
+  const assets = join(dist, '_astro');
+  const css = [
+    ...Object.values(html).flatMap((page) => [...page.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1])),
+    ...(existsSync(assets) ? readdirSync(assets).filter((n) => n.endsWith('.css')).map((n) => readFileSync(join(assets, n), 'utf8')) : []),
+  ].join('\n');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) =>
+    sel.split(',').some((s) => /^\s*(html\.menu-open\s+)?\.site-header(\[data-astro-cid-[\w-]+\])?\s*$/.test(s)),
+  );
+  assert.ok(rules.length > 0, 'header rule found');
+  for (const [, sel, body] of rules)
+    assert.doesNotMatch(body, /(^|;)\s*(-webkit-)?(backdrop-filter|filter|transform|perspective|contain|will-change)\s*:/, sel.trim());
+  const page = html['/'];
+  assert.match(page, /<summary[^>]*aria-controls="mobile-menu"/);
+  assert.match(page, /<nav[^>]*id="mobile-menu"/);
+});

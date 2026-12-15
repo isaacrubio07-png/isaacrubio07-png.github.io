@@ -27,6 +27,7 @@ button); every page works without it.
 | `npm run privacy` | Privacy audit of the source and of `dist/` (private blocklist kept outside the repo, paths, media metadata, hosts) |
 | `npm run qa:browser` | Every route at 375, 390, 768, 1024, 1440 and 1920 px: overflow, console, requests, images, targets |
 | `npm run qa:interactions` | Video playback, CV download, keyboard entry, BibTeX copy, page weight |
+| `npm run qa:menu` | Mobile menu at iPhone sizes, portrait and landscape: full-height panel, every option reachable, scroll lock and restore, Escape, Tab, expanded state |
 | `npm run qa:contrast` | WCAG text contrast on every page at 1440 and 375 px, resolving the real background |
 | `npm run assets` | Rebuilds image derivatives from the originals (which are read, never modified); needs the private project |
 | `npm run og` | Social preview image and touch icon |

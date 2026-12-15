@@ -253,6 +253,9 @@ em, cite, i {
   max-width: calc(var(--page-max) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
+  /* V3.2.1: with viewport-fit=cover, keep content clear of the notch in landscape. */
+  padding-left: max(var(--gutter), env(safe-area-inset-left));
+  padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
 
 .grid {

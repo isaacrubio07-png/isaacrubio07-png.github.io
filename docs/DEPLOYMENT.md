@@ -1,7 +1,8 @@
 # Deployment and maintenance — GitHub Pages
 
-Status: **prepared, not authorized.** No remote repository exists and nothing has been pushed or published.
-Every step marked *owner* needs the owner's explicit authorization.
+Status: **published** (December 2026) at `https://isaacrubio07-png.github.io/` from the public repository
+`isaacrubio07-png/isaacrubio07-png.github.io`, which holds a clean tree, never the working history.
+Every deployment still needs the owner's authorization.
 
 Target: `https://isaacrubio07-png.github.io/` (GitHub user site, free plan, HTTPS automatic on `github.io`).
 No custom domain, no paid service.
@@ -45,7 +46,13 @@ deployment.
 ## Routine updates
 
 Edit content (mastered in the documentation project), then `npm run verify`, `npm run qa:browser`,
-`npm run qa:contrast`, regenerate the CV PDF if the CV changed, commit, push `main`, run the workflow.
+`npm run qa:contrast`, `npm run qa:menu`, regenerate the CV PDF if the CV changed (from a launch build, so that it
+prints the address), commit and tag, copy the tagged tree into the public copy, push `main`, and run the workflow
+with **`public_indexing = true`** — a run with `false` takes the live site out of search engines again.
+
+Mobile navigation (V3.2.1): the header must not carry `filter`, `backdrop-filter`, `transform`, `perspective`,
+`contain` or `will-change`. Any of them makes it the containing block of the fixed menu panel, which then shrinks to
+the header's height on iPhone. The translucent bar lives on `.site-header::before`; a test guards this.
 
 ## Limits to keep in mind
 

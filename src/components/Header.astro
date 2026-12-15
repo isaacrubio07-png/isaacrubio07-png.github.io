@@ -34,12 +34,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     </nav>
 
     <details class="menu">
-      <summary class="menu__toggle">
+      <summary class="menu__toggle" aria-controls="mobile-menu">
         <span class="menu__bars" aria-hidden="true"><span></span><span></span></span>
         <span class="menu__text menu__text--open">Menu</span>
         <span class="menu__text menu__text--close">Close</span>
       </summary>
-      <nav class="menu__panel" aria-label="Primary, mobile">
+      <nav class="menu__panel" id="mobile-menu" aria-label="Primary, mobile">
         <ul class="wrap menu__list">
           {
             [...nav, { href: '/contact/', label: 'Contact' }].map((item, i) => (
@@ -59,20 +59,48 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 </header>
 
 <script is:inline>
+  // Mobile menu (V3.2.1). The <details> works without JavaScript; this adds the scroll lock, the scroll
+  // restoration, inert page content behind the panel, Escape, and closing on navigation or on a wide screen.
   (() => {
     const menu = document.querySelector('.menu');
     if (!menu) return;
-    menu.addEventListener('toggle', () => {
-      document.documentElement.classList.toggle('menu-open', menu.open);
-    });
+    const root = document.documentElement;
+    const body = document.body;
+    const toggle = menu.querySelector('summary');
+    const behind = () => document.querySelectorAll('body > main, body > footer, body > .skip-link');
+    let saved = 0;
+
+    const lock = () => {
+      saved = window.scrollY;
+      // position: fixed on <body> is the scroll lock that iOS Safari and in-app browsers honour.
+      body.style.top = `-${saved}px`;
+      root.classList.add('menu-open');
+      behind().forEach((el) => (el.inert = true));
+    };
+    const unlock = () => {
+      if (!root.classList.contains('menu-open')) return;
+      root.classList.remove('menu-open');
+      body.style.top = '';
+      behind().forEach((el) => (el.inert = false));
+      window.scrollTo(0, saved);
+    };
+
+    menu.addEventListener('toggle', () => (menu.open ? lock() : unlock()));
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && menu.open) {
         menu.open = false;
-        menu.querySelector('summary').focus();
+        toggle.focus({ preventScroll: true });
       }
+    });
+    menu.querySelectorAll('.menu__link').forEach((link) =>
+      link.addEventListener('click', () => (menu.open = false)),
+    );
+    window.matchMedia('(min-width: 960px)').addEventListener('change', (event) => {
+      if (event.matches) menu.open = false;
     });
     window.addEventListener('pageshow', () => {
       menu.open = false;
+      unlock();
     });
   })();
 </script>
@@ -83,9 +111,18 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgb(255 255 255 / 0.92);
     color: var(--ink);
     border-bottom: var(--hairline) solid var(--border);
+  }
+
+  /* V3.2.1: the translucent bar lives on a pseudo-element. A backdrop-filter on the header itself makes it the
+     containing block of the fixed mobile panel (WebKit, Chromium), which then shrank to the header's height. */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(255 255 255 / 0.92);
     -webkit-backdrop-filter: saturate(1.4) blur(12px);
     backdrop-filter: saturate(1.4) blur(12px);
   }
@@ -231,17 +268,27 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
     display: inline;
   }
 
+  /* Full-height panel under the bar, sized by its four edges (no vh), scrollable on short screens, clear of the
+     home indicator and of the notch in landscape. */
   .menu__panel {
     position: fixed;
-    inset: calc(var(--header-h) + 1px) 0 0 0;
+    top: calc(var(--header-h) + 1px);
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding-block: var(--s-300) var(--s-500);
+    padding-block: var(--s-300) max(var(--s-500), calc(env(safe-area-inset-bottom) + var(--s-300)));
     background: var(--white);
     color: var(--ink);
     overflow-y: auto;
     overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .menu__list {
+    flex: none;
   }
 
   .menu__list li {
@@ -253,6 +300,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
   .menu__link {
     display: flex;
     align-items: baseline;
+    min-height: 48px;
     gap: var(--s-200);
     padding-block: var(--s-200);
     font-family: var(--font-display);
@@ -286,7 +334,27 @@ const isCurrent = (href: string) => path === href || path.startsWith(href);
 </style>
 
 <style is:global>
-  html.menu-open {
+  /* Scroll lock while the mobile menu is open; the script stores and restores the scroll position. */
+  html.menu-open,
+  html.menu-open body {
     overflow: hidden;
+  }
+
+  html.menu-open body {
+    position: fixed;
+    right: 0;
+    left: 0;
+    width: 100%;
+  }
+
+  html.menu-open .site-header {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+  }
+
+  html.menu-open .site-header::before {
+    background: var(--white);
   }
 </style>

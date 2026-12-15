@@ -67,6 +67,10 @@ const { crumbs, title, intro, kicker, compact = false } = Astro.props;
   }
 
   .crumbs a {
+    /* V3.2.1: a 44 px touch area without moving the layout. */
+    display: inline-block;
+    padding-block: var(--s-100);
+    margin-block: calc(-1 * var(--s-100));
     color: var(--muted);
     text-decoration: none;
   }

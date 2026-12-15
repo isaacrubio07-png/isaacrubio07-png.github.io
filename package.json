@@ -18,6 +18,7 @@
     "privacy": "python3 -I scripts/privacy_audit.py",
     "qa:browser": "node scripts/qa-browser.mjs",
     "qa:interactions": "node scripts/qa-interactions.mjs",
+    "qa:menu": "node scripts/qa-mobile-menu.mjs",
     "verify": "npm run check && npm run build && npm run test && npm run privacy",
     "qa:contrast": "node scripts/qa-contrast.mjs 1440 && node scripts/qa-contrast.mjs 375"
   },
